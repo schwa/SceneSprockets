@@ -15214,6 +15214,127 @@ Expected: the #620 cases (noise, texcoord transforms, math on images, images on 
 
 ---
 
+## 668: Particles always run in reverse-Z, so they test depth wrongly in a normal-Z view
+
++++
+status: new
+priority: medium
+kind: bug
+labels: area:rendering, effort:s
+created: 2026-11-24T17:45:09Z
++++
+
+Particles.swift:107 sets runtime.reverseZ = true for every view. Since #325 a view can use normal Z, but the particle runtime is not told. In a normal-Z view, particle depth tests, depth clears and scene-depth collision run the wrong way.
+
+Repro:
+1. Make a view that uses normal Z.
+2. Add a particle system behind and in front of scene geometry.
+
+Expected: particles occlude and are occluded correctly.
+Actual: depth tests are inverted.
+
+MetalSprocketsParticles already supports both directions via ParticleSystemRuntime.reverseZ (MetalSprocketsParticles#144, #246).
+
+---
+
+## 669: Keynote demo on macOS cannot show source code and description at the same time
+
++++
+status: new
+priority: medium
+kind: enhancement
+created: 2026-11-26T19:58:15Z
++++
+
+On macOS there is room to show a slide's source code and its description together, but the keynote demo shows only one at a time.
+
+---
+
+## 670: MaterialX marble sphere pattern shifts as the sphere moves
+
++++
+status: new
+priority: medium
+kind: bug
+created: 2026-11-26T19:58:15Z
++++
+
+In the keynote demo's MaterialX slide, the marble (standard_surface_marble_solid) sphere's pattern animates while the slide slides in and out, and as the sphere spins. The pattern should stay fixed to the sphere's surface.
+
+MaterialX's <position> node defaults to object space, but the PBR shading context sets positionObject to the world-space position (PBRLighting.h surfaceContext), so the noise is sampled at different points as the sphere moves.
+
+---
+
+## 671: Bloom slide: light bleed onto the cubes is hard to see
+
++++
+status: new
+priority: medium
+kind: bug
+created: 2026-11-26T20:02:02Z
++++
+
+On the keynote demo's Bloom slide, the bloom from the glowing shapes barely shows bleeding onto the cubes.
+
+---
+
+## 672: Stochastic slide title doesn't say what it shows
+
++++
+status: new
+priority: medium
+kind: enhancement
+created: 2026-11-26T20:02:02Z
++++
+
+The keynote demo's slide titled "Stochastic" demonstrates stochastic transparency, but the title alone doesn't say so. Suggested title (per user): "Stochastic Transparency".
+
+---
+
+## 673: Investigate Metal-PathTracer-arm64 as a path tracing reference
+
++++
+status: new
+priority: low
+kind: task
+created: 2026-11-30T18:04:44Z
++++
+
+Investigate https://github.com/dariopagliaricci/Metal-PathTracer-arm64 (MIT) as a reference for path tracing in SceneSprockets.
+
+It is a standalone C++/ObjC++/Metal research renderer, not a library. Areas of interest: HWRT setup + software BVH fallback, env-map importance sampling/MIS, BSDFs (lambert, metal, dielectric, glTF PBR), MikkTSpace tangents, OIDN denoise, megakernel vs wavefront execution. Bundled assets have separate (often CC BY-NC-SA) licences.
+
+---
+
+## 674: Investigate render graph techniques from 'Practical Efficient Rendergraphs'
+
++++
+status: new
+priority: low
+kind: task
+labels: research, area:renderer, effort:m
+created: 2026-11-30T18:09:26Z
++++
+
+Source: https://ipotrick.github.io/site/blogs/practical-efficient-rendergraphs/
+
+The renderer's pass scheduling and transient resource handling have not been compared against the techniques in this post. Investigate which apply to SceneSprockets / MetalSprockets (Metal 4: explicit barriers, residency, heaps).
+
+Techniques of interest:
+- Per-resource access timelines with implicit dependencies (write after previous access, read after last write)
+- Merging consecutive reads (and 'write concurrent' accesses) into access groups to drop redundant barriers
+- Batching independent passes and issuing one merged barrier per batch
+- Reordering passes to the earliest batch after their latest dependency (critical-path batch count)
+- Transient memory aliasing via lifetime-sorted rectangle packing in heaps (author saw ~50% transient memory saved)
+- 'Wiggling' non-critical passes later to shrink overlapping lifetimes
+- Grouping passes by kind (blit/compute/render) within a batch to cut encoder switches
+- Static/precompiled graphs with per-frame patching of dynamic resources (e.g. drawable)
+- Whole-resource state tracking; skip tracking static assets
+
+Outcome: a short write-up of which techniques fit, expected benefit, and follow-up issues.
+
+---
+
 ## Milestone M1: Correctness
 
 +++
