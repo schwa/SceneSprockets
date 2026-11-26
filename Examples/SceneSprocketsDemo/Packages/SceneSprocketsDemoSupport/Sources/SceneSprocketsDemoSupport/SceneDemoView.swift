@@ -196,6 +196,11 @@ private struct DemoSceneContent: View {
                     let viewport = Viewport(cameraMatrix: context.cameraMatrix, projectionMatrix: context.projectionMatrix, viewSize: drawableSize / Float(displayScale), drawableSize: drawableSize)
                     return try scene.editorGizmosElement(viewport: viewport)
                 })
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    if size.height > 0 {
+                        scene.viewAspectRatio = Float(size.width / size.height)
+                    }
+                }
         }
     }
 }

@@ -91,6 +91,8 @@ open class DemoScene {
     @ObservationIgnored public let sceneGraph: SceneGraph
     @ObservationIgnored public var renderers: [any MaterialRenderer]
     @ObservationIgnored public let initialCameraMatrix: simd_float4x4
+    // The view's width over its height, so a demo can frame its camera to fit narrow screens.
+    @ObservationIgnored public var viewAspectRatio: Float = 16 / 9
     public let parameters: [DemoParameter]
     public var values: [String: Float]
     @ObservationIgnored public var actions: [DemoAction] = []

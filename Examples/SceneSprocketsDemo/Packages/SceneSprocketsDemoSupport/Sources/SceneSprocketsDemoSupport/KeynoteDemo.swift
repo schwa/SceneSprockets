@@ -48,6 +48,9 @@ public final class KeynoteDemo: DemoScene {
     private var sinceAdvance: Float = 0
     // 0 = no fog, 1 = the Fog slide's fog. Eases with the transition so the fog does not pop in (#333).
     private var fogAmount: Float = 0
+    // The slides are framed for a 16:9 view at this vertical field of view.
+    private static let fieldOfView: Float = 40
+    private var appliedFieldOfView: Float = 40
 
     // Per-slide state: each is used only while its slide is showing.
     private let shadowRenderer = Shadows(intensity: 0.75, softness: 2)
@@ -182,7 +185,7 @@ public final class KeynoteDemo: DemoScene {
         let root = SceneGraph.Node(label: "Root")
         // Shared so raymarched PBR surfaces use the same environment as PBR meshes.
         let pbr = PBRMaterialRenderer()
-        cameraNode = .camera(.perspective(fieldOfView: .degrees(40), zClip: 0.01 ... 100), label: "Camera", transform: .init(position: Self.eye(for: 0), lookingAt: Self.target(for: 0)))
+        cameraNode = .camera(.perspective(fieldOfView: .degrees(Self.fieldOfView), zClip: 0.01 ... 100), label: "Camera", transform: .init(position: Self.eye(for: 0), lookingAt: Self.target(for: 0)))
         root.addChild(cameraNode)
         super.init(
             sceneGraph: SceneGraph(root: root),
@@ -228,6 +231,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     override public func update(time: Float, deltaTime: Float) {
+        fitCamera()
         // The settings' Slide picker (#309) jumps straight to the slide: flying across the deck shows only empty space
         // (#329).
         let picked = Int(self[value: "Slide"])
@@ -670,6 +674,19 @@ public final class KeynoteDemo: DemoScene {
         default:
             []
         }
+    }
+
+    // Narrower than 16:9 (a portrait or nearly square screen), widen the vertical field of view so the slide's full
+    // width still fits.
+    private func fitCamera() {
+        let designAspect: Float = 16 / 9
+        let halfHeight = tan(Self.fieldOfView * .pi / 360)
+        let fitted = viewAspectRatio < designAspect ? atan(halfHeight * designAspect / viewAspectRatio) * 360 / .pi : Self.fieldOfView
+        guard abs(fitted - appliedFieldOfView) > 0.01 else {
+            return
+        }
+        appliedFieldOfView = fitted
+        cameraNode.content = .camera(.perspective(fieldOfView: .degrees(fitted), zClip: 0.01 ... 100))
     }
 
     private func updateFog(deltaTime: Float) {
