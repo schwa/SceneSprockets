@@ -95,9 +95,8 @@ struct SceneDemoContentView: View {
         }
         // The keynote's code sample for the current slide (#630).
         .overlay(alignment: .bottom) {
-            if let code = scene.codeSample, !isCompact || showsCodeSample {
-                CodeSampleView(code: code)
-                    .padding()
+            if !isCompact || showsCodeSample {
+                CodeSamples(scene: scene)
             }
         }
         .toolbar {
@@ -234,5 +233,33 @@ final class DemoSceneDelegate: ViewDelegate {
 
     func sceneView(updateAtTime time: Float, deltaTime: Float) {
         scene.update(time: time, deltaTime: deltaTime)
+    }
+}
+
+// The demo's code samples. A demo that places them (the keynote) moves them with its slides; otherwise the current
+// sample shows at the bottom. Offsets come from the scene each frame, not SwiftUI animation: selectable text is
+// UIKit-backed on iOS, and inserted UIKit views skip transitions.
+private struct CodeSamples: View {
+    let scene: DemoScene
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        // Bottom-aligned, so samples of different heights do not shift when one leaves.
+        ZStack(alignment: .bottom) {
+            if scene.codeSamplePlacements.isEmpty {
+                if let code = scene.codeSample {
+                    CodeSampleView(code: code)
+                        .padding()
+                }
+            } else {
+                ForEach(scene.codeSamplePlacements) { placement in
+                    CodeSampleView(code: placement.code)
+                        .padding()
+                        .offset(x: CGFloat(placement.offset) * width)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }

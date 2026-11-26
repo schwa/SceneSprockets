@@ -85,6 +85,12 @@ public struct DemoAction: Identifiable {
 }
 
 // Base class for demos. Subclasses build the scene in init and animate it in update(time:deltaTime:).
+public struct CodeSamplePlacement: Equatable, Identifiable, Sendable {
+    public var code: String
+    public var offset: Float
+    public var id: String { code }
+}
+
 @MainActor
 @Observable
 open class DemoScene {
@@ -109,6 +115,9 @@ open class DemoScene {
     public var contextActions: [DemoAction] = []
     // Swift code shown over the bottom of the view, such as the keynote's current slide's sample (#630).
     public var codeSample: String?
+    // Code samples on screen and their horizontal offsets as fractions of the view's width, so they move with their
+    // slides as the camera flies between them. Empty when the demo places none itself.
+    public var codeSamplePlacements: [CodeSamplePlacement] = []
     // Set to draw shadows from directional lights.
     // Observed: the view needs different texture settings with and without shadows.
     public var shadows: Shadows?

@@ -232,6 +232,7 @@ public final class KeynoteDemo: DemoScene {
 
     override public func update(time: Float, deltaTime: Float) {
         fitCamera()
+        placeCodeSamples()
         // The settings' Slide picker (#309) jumps straight to the slide: flying across the deck shows only empty space
         // (#329).
         let picked = Int(self[value: "Slide"])
@@ -687,6 +688,27 @@ public final class KeynoteDemo: DemoScene {
         }
         appliedFieldOfView = fitted
         cameraNode.content = .camera(.perspective(fieldOfView: .degrees(fitted), zClip: 0.01 ... 100))
+    }
+
+    // Each code sample sits under its slide: as the camera flies, its offset follows the slide's position on screen,
+    // with the camera's own easing and distance.
+    private func placeCodeSamples() {
+        let cameraX = cameraNode.transform.translation.x
+        let distance = simd_length(Self.eye(for: 0) - Self.target(for: 0))
+        let visibleWidth = 2 * distance * tan(appliedFieldOfView * .pi / 360) * viewAspectRatio
+        var placements: [CodeSamplePlacement] = []
+        for (index, slide) in slides.enumerated() {
+            guard let code = codeSamples[ObjectIdentifier(slide)] else {
+                continue
+            }
+            let offset = (Float(index) * Self.spacing - cameraX) / visibleWidth
+            if abs(offset) < 1.5 {
+                placements.append(CodeSamplePlacement(code: code, offset: offset))
+            }
+        }
+        if placements != codeSamplePlacements {
+            codeSamplePlacements = placements
+        }
     }
 
     private func updateFog(deltaTime: Float) {
