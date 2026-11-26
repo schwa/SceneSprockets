@@ -18,7 +18,7 @@ struct SceneSprocketsDemoApp: App {
 // Small screens, such as the iPhone Duo's exterior screen, are too narrow for the slides in portrait, so they are
 // landscape only. Larger screens, such as its interior screen, turn freely.
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    func application(_: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         guard let screen = window?.windowScene?.screen, UIDevice.current.userInterfaceIdiom == .phone else {
             return .all
         }
