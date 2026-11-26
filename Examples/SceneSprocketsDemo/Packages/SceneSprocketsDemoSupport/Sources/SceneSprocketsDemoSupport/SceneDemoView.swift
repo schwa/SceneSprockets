@@ -54,6 +54,14 @@ struct SceneDemoContentView: View {
     @State private var isImmersive = false
     // FPS, frame timing and scene counts (#131). Remembered across launches.
     @AppStorage("showsStatistics") private var showsStatistics = false
+    // On small screens the code sample covers the scene, so it shows only when asked for.
+    @State private var showsCodeSample = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isCompact: Bool {
+        horizontalSizeClass == .compact || verticalSizeClass == .compact
+    }
 
     init(scene: DemoScene, delegate: DemoSceneDelegate) {
         self.scene = scene
@@ -63,6 +71,8 @@ struct SceneDemoContentView: View {
 
     var body: some View {
         DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, isPaused: isPaused, showsStatistics: showsStatistics, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
+        // Fill the window behind the navigation bar and home indicator, so no bands show around the scene.
+        .ignoresSafeArea()
         .onFrameTimingChange { frameTiming.statistics = $0 }
         .onChange(of: scene.selectedNodeID, initial: true) {
             gizmo.target = scene.selectedNode
@@ -85,7 +95,7 @@ struct SceneDemoContentView: View {
         }
         // The keynote's code sample for the current slide (#630).
         .overlay(alignment: .bottom) {
-            if let code = scene.codeSample {
+            if let code = scene.codeSample, !isCompact || showsCodeSample {
                 CodeSampleView(code: code)
                     .padding()
             }
@@ -97,6 +107,21 @@ struct SceneDemoContentView: View {
                 }
                 .keyboardShortcut(action.shortcut.map { KeyboardShortcut($0, modifiers: []) })
             }
+            #if os(iOS)
+            // A segmented picker crowds an iPhone's toolbar; a menu holds the gizmo choices instead.
+            Menu("Gizmo", systemImage: "move.3d") {
+                Picker("Gizmo", selection: $gizmoMode) {
+                    Label("Move", systemImage: "arrow.up.and.down.and.arrow.left.and.right").tag(TransformGizmo.Mode.translate)
+                    Label("Rotate", systemImage: "arrow.clockwise").tag(TransformGizmo.Mode.rotate)
+                    Label("Scale", systemImage: "arrow.up.left.and.arrow.down.right").tag(TransformGizmo.Mode.scale)
+                }
+                .help("Select a node, then drag the gizmo's handles")
+                Picker("Space", selection: $gizmoSpace) {
+                    Text("World").tag(TransformGizmo.Space.world)
+                    Text("Local").tag(TransformGizmo.Space.local)
+                }
+            }
+            #else
             Picker("Gizmo", selection: $gizmoMode) {
                 Label("Move", systemImage: "arrow.up.and.down.and.arrow.left.and.right").tag(TransformGizmo.Mode.translate)
                 Label("Rotate", systemImage: "arrow.clockwise").tag(TransformGizmo.Mode.rotate)
@@ -107,6 +132,10 @@ struct SceneDemoContentView: View {
             Picker("Space", selection: $gizmoSpace) {
                 Text("World").tag(TransformGizmo.Space.world)
                 Text("Local").tag(TransformGizmo.Space.local)
+            }
+            #endif
+            if isCompact, scene.codeSample != nil {
+                Toggle("Code", systemImage: "chevron.left.forwardslash.chevron.right", isOn: $showsCodeSample)
             }
             Button(isPaused ? "Play" : "Pause", systemImage: isPaused ? "play.fill" : "pause.fill") {
                 isPaused.toggle()
