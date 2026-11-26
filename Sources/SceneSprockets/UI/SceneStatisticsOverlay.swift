@@ -135,7 +135,8 @@ final class SceneStatisticsHolder {
 public enum SceneStatisticsLayout: Sendable, Equatable {
     /// One narrow column, for the side of a view.
     case tall
-    /// Sections and the phase chart side by side, for the top or bottom of a wide view.
+    /// Sections and the phase chart side by side, for a wide or short view. The chart is left out if the row does
+    /// not fit.
     case wide
 }
 
@@ -172,7 +173,7 @@ struct SceneStatisticsOverlay: View {
             .font(.caption.monospacedDigit())
             .padding(8)
             // Collapsed, the bar is as wide as its contents, not the view (#621).
-            .fixedSize(horizontal: !isExpanded || layout == .wide, vertical: false)
+            .fixedSize(horizontal: !isExpanded, vertical: false)
             .frame(width: isExpanded && layout == .tall ? 260 : nil, alignment: .leading)
             .background(.ultraThinMaterial, in: .rect(cornerRadius: 8))
             .overlay {
@@ -188,17 +189,26 @@ struct SceneStatisticsOverlay: View {
         }
     }
 
-    // The sections and the phase chart in one row of columns.
+    // The sections and the phase chart in one row of columns; the chart is left out if the row does not fit.
     private var wideDetails: some View {
-        HStack(alignment: .top, spacing: 16) {
-            ForEach(holder.sections(scene: holder.sceneStatistics)) { section in
-                SceneStatisticsSectionsView(sections: [section])
-                    .frame(width: 180)
+        let sections = holder.sections(scene: holder.sceneStatistics)
+        let columns = ForEach(sections) { section in
+            SceneStatisticsSectionsView(sections: [section])
+                .frame(width: 170)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 16) {
+                columns
+                if !holder.phases.isEmpty {
+                    SceneStatisticsPhaseChart(phases: holder.phases)
+                        .frame(width: 250)
+                }
             }
-            if !holder.phases.isEmpty {
-                SceneStatisticsPhaseChart(phases: holder.phases)
-                    .frame(width: 250)
+            .fixedSize()
+            HStack(alignment: .top, spacing: 16) {
+                columns
             }
+            .fixedSize()
         }
     }
 

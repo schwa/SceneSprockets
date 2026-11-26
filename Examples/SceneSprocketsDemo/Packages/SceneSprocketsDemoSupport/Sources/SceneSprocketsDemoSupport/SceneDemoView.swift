@@ -178,12 +178,15 @@ private struct DemoSceneContent: View {
     @Binding var cameraMatrix: simd_float4x4?
     let gizmo: TransformGizmo
     let selectionOutline: SelectionOutline
-    @State private var viewWidth: CGFloat = 0
+    @State private var viewSize = CGSize.zero
 
-    // The expanded statistics spread out in a row when the view is wide enough for it (about 870 points with its
-    // padding, from its leading inset), otherwise a tall column.
+    // The expanded statistics spread out in a row when the view is wide enough for the whole row (about 870 points
+    // with its padding, from its leading inset), or too short for the tall column (about 620 points); otherwise a
+    // tall column.
     private var statisticsLayout: SceneStatisticsLayout {
-        viewWidth - statisticsInsets.leading >= 870 ? .wide : .tall
+        let width = viewSize.width - statisticsInsets.leading
+        let height = viewSize.height - statisticsInsets.top - statisticsInsets.bottom
+        return width >= 870 || height < 620 ? .wide : .tall
     }
     @Environment(\.displayScale) private var displayScale
 
@@ -213,7 +216,7 @@ private struct DemoSceneContent: View {
                     return try scene.editorGizmosElement(viewport: viewport)
                 })
                 .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
-                    viewWidth = size.width
+                    viewSize = size
                     if size.height > 0 {
                         scene.viewAspectRatio = Float(size.width / size.height)
                     }
