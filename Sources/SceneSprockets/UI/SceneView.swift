@@ -69,6 +69,7 @@ public struct SceneView: View {
     private var settingsShowStatistics = false
     private var statisticsAlignment = Alignment.bottomLeading
     private var statisticsInsets = EdgeInsets()
+    private var statisticsLayout = SceneStatisticsLayout.tall
     private var settingsShowFrameTiming = false
     private var settingsKeepDrawableReadable = false
     private let environmentFlags: DebugFlags
@@ -253,7 +254,7 @@ public struct SceneView: View {
         }
         .overlay(alignment: statisticsAlignment) {
             if showsStatistics {
-                SceneStatisticsOverlay(holder: statisticsHolder)
+                SceneStatisticsOverlay(holder: statisticsHolder, layout: statisticsLayout)
                     .padding(statisticsInsets)
             }
         }
@@ -747,11 +748,13 @@ public extension SceneView {
     ///   - shown: Whether the statistics show.
     ///   - alignment: The corner of the view the statistics sit in.
     ///   - insets: Extra space around the statistics, such as the safe area of a view that draws edge to edge.
-    func sceneStatistics(_ shown: Bool = true, alignment: Alignment = .bottomLeading, insets: EdgeInsets = EdgeInsets()) -> Self {
+    ///   - layout: How the expanded statistics arrange their sections.
+    func sceneStatistics(_ shown: Bool = true, alignment: Alignment = .bottomLeading, insets: EdgeInsets = EdgeInsets(), layout: SceneStatisticsLayout = .tall) -> Self {
         with {
             $0.settingsShowStatistics = shown
             $0.statisticsAlignment = alignment
             $0.statisticsInsets = insets
+            $0.statisticsLayout = layout
         }
     }
 
@@ -807,6 +810,7 @@ extension SceneView: @MainActor Equatable {
             && lhs.showsStatistics == rhs.showsStatistics
             && lhs.statisticsAlignment == rhs.statisticsAlignment
             && lhs.statisticsInsets == rhs.statisticsInsets
+            && lhs.statisticsLayout == rhs.statisticsLayout
             && lhs.showsFrameTiming == rhs.showsFrameTiming
             && lhs.keepsDrawableReadable == rhs.keepsDrawableReadable
             && lhs.renderers.count == rhs.renderers.count

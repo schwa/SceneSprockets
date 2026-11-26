@@ -131,13 +131,23 @@ final class SceneStatisticsHolder {
     }
 }
 
+/// How the expanded scene statistics arrange their sections.
+public enum SceneStatisticsLayout: Sendable, Equatable {
+    /// One narrow column, for the side of a view.
+    case tall
+    /// Sections and the phase chart side by side, for the top or bottom of a wide view.
+    case wide
+}
+
 // Reads only the holder's unobserved values, so it redraws on its TimelineView, four times a second, not every frame.
 struct SceneStatisticsOverlay: View {
     let holder: SceneStatisticsHolder
+    var layout: SceneStatisticsLayout = .tall
     @State private var isExpanded: Bool
 
-    init(holder: SceneStatisticsHolder, isExpanded: Bool = false) {
+    init(holder: SceneStatisticsHolder, layout: SceneStatisticsLayout = .tall, isExpanded: Bool = false) {
         self.holder = holder
+        self.layout = layout
         _isExpanded = State(initialValue: isExpanded)
     }
 
@@ -147,18 +157,23 @@ struct SceneStatisticsOverlay: View {
                 header
                 if isExpanded {
                     Divider()
-                    SceneStatisticsSectionsView(sections: holder.sections(scene: holder.sceneStatistics))
-                    if !holder.phases.isEmpty {
-                        Divider()
-                        SceneStatisticsPhaseChart(phases: holder.phases)
+                    switch layout {
+                    case .tall:
+                        SceneStatisticsSectionsView(sections: holder.sections(scene: holder.sceneStatistics))
+                        if !holder.phases.isEmpty {
+                            Divider()
+                            SceneStatisticsPhaseChart(phases: holder.phases)
+                        }
+                    case .wide:
+                        wideDetails
                     }
                 }
             }
             .font(.caption.monospacedDigit())
             .padding(8)
             // Collapsed, the bar is as wide as its contents, not the view (#621).
-            .fixedSize(horizontal: !isExpanded, vertical: false)
-            .frame(width: isExpanded ? 260 : nil, alignment: .leading)
+            .fixedSize(horizontal: !isExpanded || layout == .wide, vertical: false)
+            .frame(width: isExpanded && layout == .tall ? 260 : nil, alignment: .leading)
             .background(.ultraThinMaterial, in: .rect(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8).strokeBorder(.white.opacity(0.15))
@@ -170,6 +185,20 @@ struct SceneStatisticsOverlay: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(isExpanded ? "Hides details" : "Shows details")
             .padding()
+        }
+    }
+
+    // The sections and the phase chart in one row of columns.
+    private var wideDetails: some View {
+        HStack(alignment: .top, spacing: 16) {
+            ForEach(holder.sections(scene: holder.sceneStatistics)) { section in
+                SceneStatisticsSectionsView(sections: [section])
+                    .frame(width: 180)
+            }
+            if !holder.phases.isEmpty {
+                SceneStatisticsPhaseChart(phases: holder.phases)
+                    .frame(width: 250)
+            }
         }
     }
 
