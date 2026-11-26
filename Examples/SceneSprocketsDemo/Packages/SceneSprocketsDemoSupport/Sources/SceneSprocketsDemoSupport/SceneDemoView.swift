@@ -43,7 +43,6 @@ struct SceneDemoContentView: View {
     let scene: DemoScene
     let delegate: DemoSceneDelegate
     @State private var cameraMatrix: simd_float4x4?
-    @State private var isPaused = false
     @State private var frameTiming = FrameTimingModel()
     // Moves, rotates and scales the selected node (#154).
     @State private var gizmo = TransformGizmo()
@@ -72,7 +71,7 @@ struct SceneDemoContentView: View {
     }
 
     var body: some View {
-        DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, isPaused: isPaused, showsStatistics: showsStatistics, statisticsInsets: safeAreaInsets, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
+        DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, showsStatistics: showsStatistics, statisticsInsets: safeAreaInsets, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
         // Fill the window behind the navigation bar and home indicator, so no bands show around the scene.
         .ignoresSafeArea()
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeAreaInsets = $0 }
@@ -145,9 +144,6 @@ struct SceneDemoContentView: View {
             if isCompact, scene.codeSample != nil {
                 Toggle("Code", systemImage: "chevron.left.forwardslash.chevron.right", isOn: $showsCodeSample)
             }
-            Button(isPaused ? "Play" : "Pause", systemImage: isPaused ? "play.fill" : "pause.fill") {
-                isPaused.toggle()
-            }
             Toggle("Statistics", systemImage: "speedometer", isOn: $showsStatistics)
                 .help("Show FPS, frame timing and scene counts")
             #if os(visionOS)
@@ -172,7 +168,6 @@ private struct DemoSceneContent: View {
     let scene: DemoScene
     let delegate: DemoSceneDelegate
     let isImmersive: Bool
-    let isPaused: Bool
     let showsStatistics: Bool
     let statisticsInsets: EdgeInsets
     @Binding var cameraMatrix: simd_float4x4?
@@ -197,7 +192,6 @@ private struct DemoSceneContent: View {
             SceneView(scene.sceneGraph, renderers: scene.renderers)
                 .sceneCameraControl(!scene.usesSceneCamera)
                 .sceneDelegate(delegate)
-                .scenePlaying(!isPaused)
                 .sceneShadows(scene.shadows)
                 .sceneCamera(matrix: scene.usesSceneCamera ? .constant(nil) : $cameraMatrix)
                 .sceneHitTestOptions(.init(categoryBitMask: scene.pickCategoryBitMask))

@@ -48,6 +48,10 @@ protocol CatalogDemoView: DemoView {
 
 extension CatalogDemoView {
     static var metadata: DemoMetadata {
+        catalogMetadata
+    }
+
+    static var catalogMetadata: DemoMetadata {
         DemoMetadata(id: .init(demo.id), name: demo.title, systemImage: demo.systemImage, description: demo.summary, group: demo.section.rawValue)
     }
 
@@ -57,6 +61,12 @@ extension CatalogDemoView {
 }
 
 struct KeynoteDemoView: CatalogDemoView {
+    static var metadata: DemoMetadata {
+        var metadata = catalogMetadata
+        metadata.showsDescriptionButton = false
+        return metadata
+    }
+
     nonisolated static let demo = Demo(id: "keynote", title: "Introduction to SceneSprockets", systemImage: "play.rectangle", section: .basics, summary: "A keynote-style tour built from scene graph features. Arrow keys or click to move between slides; turn on Auto-advance in the inspector.") { KeynoteDemo() }
 }
 
