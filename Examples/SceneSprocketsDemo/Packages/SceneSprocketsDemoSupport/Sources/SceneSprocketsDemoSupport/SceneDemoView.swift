@@ -56,6 +56,8 @@ struct SceneDemoContentView: View {
     @AppStorage("showsStatistics") private var showsStatistics = false
     // On small screens the code sample covers the scene, so it shows only when asked for.
     @State private var showsCodeSample = false
+    // The safe area the scene draws under, so the statistics stay clear of the toolbar and status bar.
+    @State private var safeAreaInsets = EdgeInsets()
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -70,9 +72,14 @@ struct SceneDemoContentView: View {
     }
 
     var body: some View {
-        DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, isPaused: isPaused, showsStatistics: showsStatistics, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
+        DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, isPaused: isPaused, showsStatistics: showsStatistics, statisticsInsets: safeAreaInsets, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
         // Fill the window behind the navigation bar and home indicator, so no bands show around the scene.
         .ignoresSafeArea()
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeAreaInsets = $0 }
+        #if os(iOS)
+        // An inline title keeps the top safe area to the toolbar's height, so the statistics sit just below it.
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .onFrameTimingChange { frameTiming.statistics = $0 }
         .onChange(of: scene.selectedNodeID, initial: true) {
             gizmo.target = scene.selectedNode
@@ -106,33 +113,35 @@ struct SceneDemoContentView: View {
                 }
                 .keyboardShortcut(action.shortcut.map { KeyboardShortcut($0, modifiers: []) })
             }
+            if scene.showsGizmoControls {
             #if os(iOS)
-            // A segmented picker crowds an iPhone's toolbar; a menu holds the gizmo choices instead.
-            Menu("Gizmo", systemImage: "move.3d") {
+                // A segmented picker crowds an iPhone's toolbar; a menu holds the gizmo choices instead.
+                Menu("Gizmo", systemImage: "move.3d") {
+                    Picker("Gizmo", selection: $gizmoMode) {
+                        Label("Move", systemImage: "arrow.up.and.down.and.arrow.left.and.right").tag(TransformGizmo.Mode.translate)
+                        Label("Rotate", systemImage: "arrow.clockwise").tag(TransformGizmo.Mode.rotate)
+                        Label("Scale", systemImage: "arrow.up.left.and.arrow.down.right").tag(TransformGizmo.Mode.scale)
+                    }
+                    .help("Select a node, then drag the gizmo's handles")
+                    Picker("Space", selection: $gizmoSpace) {
+                        Text("World").tag(TransformGizmo.Space.world)
+                        Text("Local").tag(TransformGizmo.Space.local)
+                    }
+                }
+            #else
                 Picker("Gizmo", selection: $gizmoMode) {
                     Label("Move", systemImage: "arrow.up.and.down.and.arrow.left.and.right").tag(TransformGizmo.Mode.translate)
                     Label("Rotate", systemImage: "arrow.clockwise").tag(TransformGizmo.Mode.rotate)
                     Label("Scale", systemImage: "arrow.up.left.and.arrow.down.right").tag(TransformGizmo.Mode.scale)
                 }
+                .pickerStyle(.segmented)
                 .help("Select a node, then drag the gizmo's handles")
                 Picker("Space", selection: $gizmoSpace) {
                     Text("World").tag(TransformGizmo.Space.world)
                     Text("Local").tag(TransformGizmo.Space.local)
                 }
-            }
-            #else
-            Picker("Gizmo", selection: $gizmoMode) {
-                Label("Move", systemImage: "arrow.up.and.down.and.arrow.left.and.right").tag(TransformGizmo.Mode.translate)
-                Label("Rotate", systemImage: "arrow.clockwise").tag(TransformGizmo.Mode.rotate)
-                Label("Scale", systemImage: "arrow.up.left.and.arrow.down.right").tag(TransformGizmo.Mode.scale)
-            }
-            .pickerStyle(.segmented)
-            .help("Select a node, then drag the gizmo's handles")
-            Picker("Space", selection: $gizmoSpace) {
-                Text("World").tag(TransformGizmo.Space.world)
-                Text("Local").tag(TransformGizmo.Space.local)
-            }
             #endif
+            }
             if isCompact, scene.codeSample != nil {
                 Toggle("Code", systemImage: "chevron.left.forwardslash.chevron.right", isOn: $showsCodeSample)
             }
@@ -165,6 +174,7 @@ private struct DemoSceneContent: View {
     let isImmersive: Bool
     let isPaused: Bool
     let showsStatistics: Bool
+    let statisticsInsets: EdgeInsets
     @Binding var cameraMatrix: simd_float4x4?
     let gizmo: TransformGizmo
     let selectionOutline: SelectionOutline
@@ -183,7 +193,7 @@ private struct DemoSceneContent: View {
                 .sceneHitTestOptions(.init(categoryBitMask: scene.pickCategoryBitMask))
                 .sceneManipulator(gizmo)
                 .sceneDebugMode(scene.debugMode)
-                .sceneStatistics(showsStatistics)
+                .sceneStatistics(showsStatistics, alignment: .topLeading, insets: statisticsInsets)
                 .onSceneTap { hit in
                     scene.pick(hit)
                 }

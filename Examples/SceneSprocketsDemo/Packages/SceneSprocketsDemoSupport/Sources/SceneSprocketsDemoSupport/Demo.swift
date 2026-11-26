@@ -115,6 +115,8 @@ open class DemoScene {
     public var contextActions: [DemoAction] = []
     // Swift code shown over the bottom of the view, such as the keynote's current slide's sample (#630).
     public var codeSample: String?
+    // Whether the toolbar shows the transform gizmo's mode and space pickers.
+    @ObservationIgnored public var showsGizmoControls = true
     // Code samples on screen and their horizontal offsets as fractions of the view's width, so they move with their
     // slides as the camera flies between them. Empty when the demo places none itself.
     public var codeSamplePlacements: [CodeSamplePlacement] = []

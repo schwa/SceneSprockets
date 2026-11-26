@@ -194,6 +194,8 @@ public final class KeynoteDemo: DemoScene {
             parameters: [.choice("Slide", Self.titles), .toggle("Auto-advance", default: false), .slider("Seconds per Slide", 2...15, default: 6)]
         )
         usesSceneCamera = true
+        // Slides are presented, not edited.
+        showsGizmoControls = false
         for (index, title) in Self.titles.enumerated() {
             let slide = root.addChild(SceneGraph.Node(label: "Slide \(index + 1): \(title)", transform: .init(translation: [Float(index) * Self.spacing, 0, 0])))
             build(slide: slide, title: title)

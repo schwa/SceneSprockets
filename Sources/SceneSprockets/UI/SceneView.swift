@@ -67,6 +67,8 @@ public struct SceneView: View {
     private var allowsCameraControl = false
     private var usesDefaultLighting = false
     private var settingsShowStatistics = false
+    private var statisticsAlignment = Alignment.bottomLeading
+    private var statisticsInsets = EdgeInsets()
     private var settingsShowFrameTiming = false
     private var settingsKeepDrawableReadable = false
     private let environmentFlags: DebugFlags
@@ -249,9 +251,10 @@ public struct SceneView: View {
                 FrameTimingOverlay(holder: frameTiming)
             }
         }
-        .overlay(alignment: .bottomLeading) {
+        .overlay(alignment: statisticsAlignment) {
             if showsStatistics {
                 SceneStatisticsOverlay(holder: statisticsHolder)
+                    .padding(statisticsInsets)
             }
         }
     }
@@ -739,8 +742,17 @@ public extension SceneView {
     /// Overlays scene statistics (FPS, meshes, triangles, vertices, lights and a frame-time sparkline), like
     /// SCNView.showsStatistics. Tap it for a chart of frame time by phase. Also on when the
     /// `SS_SHOWS_STATISTICS` environment variable is set.
-    func sceneStatistics(_ shown: Bool = true) -> Self {
-        with { $0.settingsShowStatistics = shown }
+    ///
+    /// - Parameters:
+    ///   - shown: Whether the statistics show.
+    ///   - alignment: The corner of the view the statistics sit in.
+    ///   - insets: Extra space around the statistics, such as the safe area of a view that draws edge to edge.
+    func sceneStatistics(_ shown: Bool = true, alignment: Alignment = .bottomLeading, insets: EdgeInsets = EdgeInsets()) -> Self {
+        with {
+            $0.settingsShowStatistics = shown
+            $0.statisticsAlignment = alignment
+            $0.statisticsInsets = insets
+        }
     }
 
     /// Overlays MetalSprocketsUI's frame timing readout. Also on when `SS_SHOWS_FRAME_TIMING` is set.
@@ -793,6 +805,8 @@ extension SceneView: @MainActor Equatable {
             && lhs.allowsCameraControl == rhs.allowsCameraControl
             && lhs.usesDefaultLighting == rhs.usesDefaultLighting
             && lhs.showsStatistics == rhs.showsStatistics
+            && lhs.statisticsAlignment == rhs.statisticsAlignment
+            && lhs.statisticsInsets == rhs.statisticsInsets
             && lhs.showsFrameTiming == rhs.showsFrameTiming
             && lhs.keepsDrawableReadable == rhs.keepsDrawableReadable
             && lhs.renderers.count == rhs.renderers.count
