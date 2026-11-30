@@ -15335,6 +15335,29 @@ Outcome: a short write-up of which techniques fit, expected benefit, and follow-
 
 ---
 
+## 675: Support lens field curvature in depth of field
+
++++
+status: open
+priority: low
+kind: feature
+labels: area:renderer, effort:m, subtask
+milestone: Rendering-2
+created: 2026-11-30T21:07:02Z
++++
+
+Part of #45. Depends on #641.
+
+Let a perspective camera opt into a curved surface of best focus. With some real lenses, a flat wall parallel to the sensor can be sharp in the center and soft at the edges.
+
+Start with one radial curvature parameter on the camera. Use it to vary the focus depth across the image when computing the circle of confusion in the depth-of-field pass. Zero curvature gives the same result as #641. A demo with a flat grid and a focus sweep should make it easy to see the center and edges come into focus at different distances.
+
+If we need to match a specific lens later, explore a sampled 2D focus surface and a measured vignetting profile. Start with manually authored settings and leave RAW calibration for a follow-up.
+
+Reference: [Real Cameras are Radiometric](https://arxiv.org/html/2611.25265v2)
+
+---
+
 ## Milestone M1: Correctness
 
 +++
