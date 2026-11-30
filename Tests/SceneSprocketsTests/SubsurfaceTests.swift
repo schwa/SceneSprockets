@@ -26,7 +26,7 @@ private func render(subsurface: (color: SIMD3<Float>, strength: Float, radius: F
         material.uniforms = uniforms
     }
     root.addChild(SceneGraph.Node(shape: .sphere(radius: 1), material: material))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.intensity = 0
     let renderer = try OffscreenRenderer(size: CGSize(width: size, height: size))
     let texture = try renderer.render(SceneGraphElement(sceneGraph: sceneGraph, aspectRatio: 1, renderers: [PBRMaterialRenderer(environmentIntensity: 0)])).texture

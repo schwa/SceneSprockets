@@ -28,7 +28,7 @@ private func makeScene() -> (SceneGraph, floor: SceneGraph.Node, reflected: SIMD
     let floor = root.addChild(SceneGraph.Node(label: "Floor", shape: .plane(width: 10, height: 10), material: mirror, transform: .init(rotation: simd_quatf(angle: -.pi / 2, axis: [1, 0, 0]))))
     let glow = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([1, 0, 0]))
     root.addChild(SceneGraph.Node(label: "Box", shape: .box(width: 1, height: 1, length: 1), material: glow, transform: .init(translation: [0, 1, 0])))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.intensity = 0
     func pixel(_ point: SIMD3<Float>) -> SIMD2<Int> {
         let context = makeRenderContext(sceneGraph: sceneGraph, camera: camera, cameraMatrix: nil, aspectRatio: 1)!

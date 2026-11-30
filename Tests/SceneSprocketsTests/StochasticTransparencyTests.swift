@@ -21,7 +21,7 @@ private func coverage(_ material: any SceneMaterial) throws -> Double {
     root.addChild(SceneGraph.Node(transform: .init(translation: [0, 0, 2]), content: .camera(Camera(projection: PerspectiveProjection(verticalAngleOfView: .degrees(40))))))
     root.addChild(SceneGraph.Node(transform: .init(translation: [0, 0, 5]), content: .light(.point(intensity: 40))))
     root.addChild(SceneGraph.Node(shape: .plane(width: 10, height: 10), material: material))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.background = .color([1, 1, 1, 1])
     let renderer = try OffscreenRenderer(size: size)
     let texture = try renderer.render(SceneGraphElement(sceneGraph: sceneGraph, aspectRatio: 1, renderers: [PBRMaterialRenderer(environmentIntensity: 0), BlinnPhongMaterialRenderer()])).texture
@@ -35,7 +35,7 @@ private func coverage(_ material: any SceneMaterial) throws -> Double {
 @Test(.enabled(if: deviceSupportsMetal4), arguments: [Float(0.2), 0.5, 0.8])
 @MainActor
 func stochasticCoverageFollowsAlpha(alpha: Float) throws {
-    var pbr = PBRSceneMaterial(baseColor: [0.8, 0, 0], opacity: alpha, roughness: 1)
+    let pbr = PBRSceneMaterial(baseColor: [0.8, 0, 0], opacity: alpha, roughness: 1)
     pbr.renderState = PBRRenderState(blendMode: .stochastic)
     #expect(!pbr.isTransparent)
     #expect(pbr.pbrMaterial.usesStochasticTransparency)
@@ -51,7 +51,7 @@ func stochasticCoverageFollowsAlpha(alpha: Float) throws {
 @Test
 @MainActor
 func stochasticBlendModeIsArchived() throws {
-    var material = PBRSceneMaterial(opacity: 0.5)
+    let material = PBRSceneMaterial(opacity: 0.5)
     material.renderState = PBRRenderState(blendMode: .stochastic)
     let sceneGraph = SceneGraph(linearRoot: SceneGraph.Node(children: [SceneGraph.Node(shape: .box(), material: material)]))
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(Archive.pathExtension)

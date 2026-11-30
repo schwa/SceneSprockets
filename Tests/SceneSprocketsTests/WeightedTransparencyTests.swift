@@ -37,7 +37,7 @@ private func render(pbr: Bool, orderIndependent: Bool, wrongOrder: Bool) throws 
         near.renderingOrder = 0
         far.renderingOrder = 1
     }
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.background = .color([1, 1, 1, 1])
     sceneGraph.environment.orderIndependentTransparency = orderIndependent
     sceneGraph.environment.toneMapping = .none

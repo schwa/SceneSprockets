@@ -27,7 +27,7 @@ private func makeScene(material: any SceneMaterial) -> (SceneGraph, shadowed: SI
     root.addChild(SceneGraph.Node(transform: Transform3D(storing: pose(eye: .zero, target: [-1, -0.5, 0])), content: .light(.directional(intensity: 2))))
     root.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 4, height: 0.1, length: 4), material: material, transform: .init(translation: [0, -0.05, 0])))
     root.addChild(SceneGraph.Node(label: "Box", shape: .box(width: 0.2, height: 0.2, length: 0.2), material: material, transform: .init(translation: [0, 0.1, 0])))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.contactShadows = nil
     func pixel(_ point: SIMD3<Float>) -> SIMD2<Int> {
         let context = makeRenderContext(sceneGraph: sceneGraph, camera: camera, cameraMatrix: nil, aspectRatio: 1)!
@@ -53,7 +53,7 @@ func contactShadowsDarkenTheFloorBesideAnObject(rendererName: String) throws {
     let isPBR = rendererName == "PBR"
     let material: any SceneMaterial = isPBR ? PBRSceneMaterial(baseColor: [0.6, 0.6, 0.6], roughness: 1) : BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0.6), specular: .color(0), shininess: 1)
     let renderers: [any MaterialRenderer] = isPBR ? [PBRMaterialRenderer(environmentIntensity: 0)] : [BlinnPhongMaterialRenderer()]
-    var (sceneGraph, shadowed, open) = makeScene(material: material)
+    let (sceneGraph, shadowed, open) = makeScene(material: material)
     let litBeside = try brightness(sceneGraph, at: shadowed, renderers: renderers)
     let litOpen = try brightness(sceneGraph, at: open, renderers: renderers)
     #expect(litBeside > 60)

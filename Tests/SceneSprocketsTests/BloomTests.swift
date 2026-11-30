@@ -34,7 +34,7 @@ private func makeScene(bloom: SceneGraph.PostProcessing.Bloom?) -> SceneGraph {
     let glow = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([20, 20, 20]))
     root.addChild(SceneGraph.Node(shape: .sphere(radius: 0.15), material: glow))
     root.addChild(SceneGraph.Node(shape: .box(width: 0.6, height: 0.6, length: 0.6), material: PBRSceneMaterial(baseColor: [0.5, 0.5, 0.5], roughness: 0.8), transform: .init(translation: [1.2, 0, 0])))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.intensity = 0
     sceneGraph.postProcessing = bloom.map { SceneGraph.PostProcessing(bloom: $0) }
     return sceneGraph

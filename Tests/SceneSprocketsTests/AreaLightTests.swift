@@ -21,7 +21,7 @@ private func floorBrightness(areaSize: SIMD2<Float>, facesDown: Bool = true, rou
     light.areaSize = areaSize
     root.addChild(SceneGraph.Node(transform: .init(translation: [0, 1, 0], rotation: facesDown ? lookDown : simd_quatf(angle: .pi / 2, axis: [1, 0, 0])), content: .light(light)))
     root.addChild(SceneGraph.Node(shape: .plane(width: 20, height: 20), material: PBRSceneMaterial(baseColor: [0.5, 0.5, 0.5], metallic: metallic, roughness: roughness), transform: .init(rotation: lookDown)))
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.intensity = 0
     let renderer = try OffscreenRenderer(size: size)
     let texture = try renderer.render(SceneGraphElement(sceneGraph: sceneGraph, aspectRatio: 1, renderers: [PBRMaterialRenderer(environmentIntensity: 0)])).texture
