@@ -705,7 +705,7 @@ public final class KeynoteDemo: DemoScene {
             }
             let offset = (Float(index) * Self.spacing - cameraX) / visibleWidth
             if abs(offset) < 1.5 {
-                placements.append(CodeSamplePlacement(code: code, offset: offset))
+                placements.append(CodeSamplePlacement(code: code, offset: offset, summary: Self.summaries[Self.titles[index]]))
             }
         }
         if placements != codeSamplePlacements {

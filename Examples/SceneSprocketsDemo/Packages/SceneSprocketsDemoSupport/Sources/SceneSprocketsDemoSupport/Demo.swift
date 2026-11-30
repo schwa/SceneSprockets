@@ -88,6 +88,7 @@ public struct DemoAction: Identifiable {
 public struct CodeSamplePlacement: Equatable, Identifiable, Sendable {
     public var code: String
     public var offset: Float
+    public var summary: String?
     public var id: String { code }
 }
 

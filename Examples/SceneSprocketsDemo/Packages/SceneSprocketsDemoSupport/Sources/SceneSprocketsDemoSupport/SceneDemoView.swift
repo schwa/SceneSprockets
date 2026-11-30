@@ -257,18 +257,19 @@ final class DemoSceneDelegate: ViewDelegate {
 private struct CodeSamples: View {
     let scene: DemoScene
     @State private var width: CGFloat = 0
+    @State private var showsSummary = false
 
     var body: some View {
         // Bottom-aligned, so samples of different heights do not shift when one leaves.
         ZStack(alignment: .bottom) {
             if scene.codeSamplePlacements.isEmpty {
                 if let code = scene.codeSample {
-                    CodeSampleView(code: code)
+                    CodeSampleCard(code: code, summary: nil, showsSummary: $showsSummary)
                         .padding()
                 }
             } else {
                 ForEach(scene.codeSamplePlacements) { placement in
-                    CodeSampleView(code: placement.code)
+                    CodeSampleCard(code: placement.code, summary: placement.summary, showsSummary: $showsSummary)
                         .padding()
                         .offset(x: CGFloat(placement.offset) * width)
                 }
@@ -276,5 +277,43 @@ private struct CodeSamples: View {
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+// A code sample that a tap swaps for its one-sentence summary, when it has one.
+private struct CodeSampleCard: View {
+    let code: String
+    let summary: String?
+    @Binding var showsSummary: Bool
+
+    var body: some View {
+        if summary == nil {
+            CodeSampleView(code: code)
+        } else {
+            Button {
+                showsSummary.toggle()
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        Group {
+            if showsSummary, let summary {
+                Text(summary)
+                    .font(.title2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding()
+                    .background(Color(white: 0.11).opacity(0.92), in: .rect(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(white: 0.25), lineWidth: 1))
+                    .environment(\.colorScheme, .dark)
+            } else {
+                CodeSampleView(code: code)
+            }
+        }
     }
 }
