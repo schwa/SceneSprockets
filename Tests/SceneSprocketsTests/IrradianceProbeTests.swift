@@ -46,7 +46,7 @@ private func makeRoom() -> (SceneGraph, probes: SceneGraph.Node) {
     root.addChild(SceneGraph.Node(label: "Ceiling", shape: .box(width: 20, height: 0.1, length: 20), material: glow([0, 0, 1]), transform: .init(translation: [0, 2, 0])))
     let probes = root.addChild(SceneGraph.Node(label: "Probes", transform: .init(scale: [3, 3, 3])))
     probes.probeVolume = SceneGraph.ProbeVolume(resolution: [2, 2, 2])
-    var sceneGraph = SceneGraph(linearRoot: root)
+    let sceneGraph = SceneGraph(linearRoot: root)
     sceneGraph.environment.intensity = 0
     return (sceneGraph, probes)
 }
