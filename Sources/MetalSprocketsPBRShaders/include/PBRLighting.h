@@ -19,6 +19,7 @@ namespace PBR {
     struct Fragment {
         float4 position [[position]];
         float3 worldPosition;
+        float3 objectPosition; // For MaterialX <position space="object">, so procedural patterns move with the model.
         float3 normal;
         float4 tangent;
         float2 texCoord0;
@@ -285,14 +286,14 @@ namespace PBR {
         return { geometricNormal, tangent, bitangent };
     }
 
-    // The surface point as MaterialX nodes see it. There is no object space or clock here: object-space values are
-    // the world-space ones, and time and frame are 0.
+    // The surface point as MaterialX nodes see it. Only the position has an object-space value; the other
+    // object-space values are the world-space ones, the matrices are identity, and time and frame are 0.
     inline MXShadingContext surfaceContext(Fragment in, float3 normal, float3 tangent, float3 bitangent, float3 view) {
         MXShadingContext context;
         context.objectToWorld = float4x4(1.0);
         context.worldToObject = float4x4(1.0);
         context.positionWorld = in.worldPosition;
-        context.positionObject = in.worldPosition;
+        context.positionObject = in.objectPosition;
         context.normalWorld = normal;
         context.normalObject = normal;
         context.tangentWorld = tangent;

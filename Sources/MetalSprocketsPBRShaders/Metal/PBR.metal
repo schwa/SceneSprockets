@@ -150,6 +150,7 @@ namespace PBR {
         out.position = view.viewProjectionMatrices[eye] * world;
         out.eye = eye;
         out.worldPosition = world.xyz / world.w;
+        out.objectPosition = position;
         out.normal = upperLeft(view.modelNormalMatrix) * (normalMatrix * normal);
         out.tangent = float4(upperLeft(modelMatrix) * tangent.xyz, tangent.w);
         out.texCoord0 = texCoord0;
