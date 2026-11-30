@@ -15358,6 +15358,35 @@ Reference: [Real Cameras are Radiometric](https://arxiv.org/html/2611.25265v2)
 
 ---
 
+## 676: Breaking MetalSprockets bumps need manual, ordered releases across many repos and break CI
+
++++
+status: new
+priority: medium
+kind: bug
+created: 2026-11-30T22:41:35Z
++++
+
+A breaking MetalSprockets release (0.3.x to 0.4.x) has to be carried by hand through every package in the graph, in dependency order. Each step is easy to get wrong, and mistakes only show up in CI after a tag is pushed.
+
+What happened with the MetalSprockets 0.4.1 bump:
+
+1. MetalSprocketsParticles, MetalSprocketsAddOns and MetalSprocketsMaterialX each pin MetalSprockets with `.upToNextMinor`, so each needed a Package.swift edit, a commit and a new tag before SceneSprockets could resolve.
+2. Example and demo support packages inside those repos have their own MetalSprockets pins, which were missed at first.
+3. SceneSprockets examples depend on SceneSprocketsAddOns (on `main`), and SceneSprocketsAddOns depends back on SceneSprockets (on `main`) and on MetalSprocketsAddOns. So SceneSprockets had to be tagged before SceneSprocketsAddOns could be updated, and SceneSprockets demos could not resolve until after that.
+4. Committed Package.resolved files (root, example support packages, xcodeproj workspaces) and Xcode DerivedData SourcePackages caches keep old `main` revisions. Resolution failed locally until these were deleted.
+5. SceneSprockets 0.2.0 was tagged while the demo Package.resolved still pinned the old SceneSprocketsAddOns. The Xcode CI job failed on the tag with:
+
+```
+Failed to resolve dependencies Dependencies could not be resolved because 'scenesprockets' depends on 'metalsprocketsaddons' 0.4.0..<0.5.0 and 'scenesprocketsaddons' depends on 'metalsprocketsaddons' 0.3.0..<0.4.0.
+```
+
+A follow-up 0.2.1 was needed only to fix the demo lockfile.
+
+There is no single list of which repos and which nested Package.swift / Package.resolved files pin MetalSprockets, and no check before tagging that all of them resolve together.
+
+---
+
 ## Milestone M1: Correctness
 
 +++
