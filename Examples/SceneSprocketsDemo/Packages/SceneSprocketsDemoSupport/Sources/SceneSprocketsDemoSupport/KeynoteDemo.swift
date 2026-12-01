@@ -2375,9 +2375,9 @@ public final class KeynoteDemo: DemoScene {
         neon.addChild(SceneGraph.Node(label: "Ring", shape: .torus(ringRadius: 1.1, pipeRadius: 0.06), material: glow([1, 0.2, 0.6]), transform: .init(rotation: simd_quatf(angle: .pi / 2, axis: [1, 0, 0]))))
         neon.addChild(SceneGraph.Node(label: "Ring", shape: .torus(ringRadius: 0.8, pipeRadius: 0.05), material: glow([0.2, 0.7, 1]), transform: .init(rotation: simd_quatf(angle: .pi / 2, axis: [0, 0, 1]))))
         neon.addChild(SceneGraph.Node(label: "Core", shape: .sphere(radius: 0.25), material: glow([1, 0.85, 0.4])))
-        // Dim shapes nearby stay below the threshold and do not glow.
+        // Dim pillars right beside the rings stay below the threshold, so the glow visibly spills over them (#671).
         for side: Float in [-1, 1] {
-            slide.addChild(SceneGraph.Node(label: "Dim Cube", shape: .box(width: 0.6, height: 0.6, length: 0.6), material: BlinnPhongSceneMaterial.plastic([0.6, 0.6, 0.65]), transform: .init(translation: [side * 2.8, 0.3, 0])))
+            slide.addChild(SceneGraph.Node(label: "Dim Pillar", shape: .box(width: 0.6, height: 2.2, length: 0.6), material: BlinnPhongSceneMaterial.plastic([0.6, 0.6, 0.65]), transform: .init(translation: [side * 1.6, 1.1, 0])))
         }
     }
 

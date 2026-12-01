@@ -15286,15 +15286,18 @@ MaterialX's <position> node defaults to object space, but the PBR shading contex
 ## 671: Bloom slide: light bleed onto the cubes is hard to see
 
 +++
-status: open
+status: closed
 priority: medium
 kind: bug
 labels: area:demo, effort:s
 created: 2026-11-26T20:02:02Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-01T21:17:50Z
+closed: 2026-12-01T21:17:50Z
 +++
 
 On the keynote demo's Bloom slide, the bloom from the glowing shapes barely shows bleeding onto the cubes.
+
+- `2026-12-01T21:17:50Z`: Replaced the distant cubes with dim pillars beside the rings so the glow spills onto them.
 
 ---
 
