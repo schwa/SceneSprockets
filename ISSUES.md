@@ -15260,17 +15260,20 @@ On macOS there is room to show a slide's source code and its description togethe
 ## 670: MaterialX marble sphere pattern shifts as the sphere moves
 
 +++
-status: open
+status: closed
 priority: medium
 kind: bug
 labels: area:materials, effort:s
 created: 2026-11-26T19:58:15Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-01T21:03:06Z
+closed: 2026-12-01T21:03:06Z
 +++
 
 In the keynote demo's MaterialX slide, the marble (standard_surface_marble_solid) sphere's pattern animates while the slide slides in and out, and as the sphere spins. The pattern should stay fixed to the sphere's surface.
 
 MaterialX's <position> node defaults to object space, but the PBR shading context sets positionObject to the world-space position (PBRLighting.h surfaceContext), so the noise is sampled at different points as the sphere moves.
+
+- `2026-12-01T21:03:06Z`: Fixed in lnnxyprl (PBR: give MaterialX an object-space position).
 
 ---
 
