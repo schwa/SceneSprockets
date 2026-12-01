@@ -15265,6 +15265,8 @@ updated: 2026-12-01T21:02:20Z
 
 On macOS there is room to show a slide's source code and its description together, but the keynote demo shows only one at a time.
 
+- `2026-12-01T21:36:53Z`: On macOS the keynote code card now shows the summary above the code; other platforms keep tap-to-swap. Needs a visual check.
+
 ---
 
 ## 670: MaterialX marble sphere pattern shifts as the sphere moves

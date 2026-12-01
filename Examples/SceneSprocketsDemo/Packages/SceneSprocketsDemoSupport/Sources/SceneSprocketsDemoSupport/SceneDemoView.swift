@@ -285,7 +285,7 @@ private struct CodeSamples: View {
     }
 }
 
-// A code sample that a tap swaps for its one-sentence summary, when it has one.
+// A code sample that a tap swaps for its one-sentence summary, when it has one. macOS has room for both (#669).
 private struct CodeSampleCard: View {
     let code: String
     let summary: String?
@@ -295,30 +295,43 @@ private struct CodeSampleCard: View {
         if summary == nil {
             CodeSampleView(code: code)
         } else {
-            Button {
-                showsSummary.toggle()
-            } label: {
-                content
+            #if os(macOS)
+            VStack(alignment: .leading, spacing: 8) {
+                summaryView
+                CodeSampleView(code: code)
             }
-            .buttonStyle(.plain)
+            #else
+            toggleButton
+            #endif
         }
+    }
+
+    private var toggleButton: some View {
+        Button {
+            showsSummary.toggle()
+        } label: {
+            content
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var summaryView: some View {
+        Text(summary ?? "")
+            .font(.title2)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding()
+            .background(Color(white: 0.11).opacity(0.92), in: .rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(white: 0.25), lineWidth: 1))
+            .environment(\.colorScheme, .dark)
     }
 
     @ViewBuilder
     private var content: some View {
-        Group {
-            if showsSummary, let summary {
-                Text(summary)
-                    .font(.title2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding()
-                    .background(Color(white: 0.11).opacity(0.92), in: .rect(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(white: 0.25), lineWidth: 1))
-                    .environment(\.colorScheme, .dark)
-            } else {
-                CodeSampleView(code: code)
-            }
+        if showsSummary, summary != nil {
+            summaryView
+        } else {
+            CodeSampleView(code: code)
         }
     }
 }
