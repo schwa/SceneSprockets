@@ -14519,13 +14519,14 @@ Actual: rectangular tiles with missing or different lighting.
 ## 629: Keynote code panels run past the edges of the view on several slides
 
 +++
-status: open
+status: closed
 priority: low
 kind: bug
 labels: area:demo, effort:s
 milestone: Demo
 created: 2026-11-23T00:48:41Z
-updated: 2026-11-23T02:11:51Z
+updated: 2026-12-01T21:31:16Z
+closed: 2026-12-01T21:31:16Z
 +++
 
 In the demo app the scene view extends under the sidebar and inspector, so every demo is framed for the full window width and the edges of the scene are hidden behind the panels. On the keynote this cuts off code panels and slide content (seen on the Many Lights slide, 2026-11-22). Hiding the sidebar and inspector shows the whole slide; at the keynote's own camera every code panel fits the view.
@@ -14540,6 +14541,7 @@ Actual: the slide is framed for the whole window; its edges and the ends of code
 Open question: should the scene view stop at the sidebar's and inspector's edges, for every demo? Proposed: yes. Related: #630.
 
 - `2026-12-01T21:20:48Z`: SceneDemoView on macOS now ignores only the vertical safe area, so the scene should stop at the sidebar and inspector. Builds and tests pass; needs a visual check before closing.
+- `2026-12-01T21:31:16Z`: Verified by user: Many Lights slide fits between sidebar and inspector.
 
 ---
 
