@@ -296,7 +296,7 @@ private struct CodeSampleCard: View {
             CodeSampleView(code: code)
         } else {
             #if os(macOS)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 8) {
                 summaryView
                 CodeSampleView(code: code)
             }

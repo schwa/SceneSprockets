@@ -15255,17 +15255,19 @@ MetalSprocketsParticles already supports both directions via ParticleSystemRunti
 ## 669: Keynote demo on macOS cannot show source code and description at the same time
 
 +++
-status: open
+status: closed
 priority: medium
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-11-26T19:58:15Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-01T21:46:05Z
+closed: 2026-12-01T21:46:05Z
 +++
 
 On macOS there is room to show a slide's source code and its description together, but the keynote demo shows only one at a time.
 
 - `2026-12-01T21:36:53Z`: On macOS the keynote code card now shows the summary above the code; other platforms keep tap-to-swap. Needs a visual check.
+- `2026-12-01T21:46:05Z`: Summary shows centered above the code on macOS; verified by user.
 
 ---
 
