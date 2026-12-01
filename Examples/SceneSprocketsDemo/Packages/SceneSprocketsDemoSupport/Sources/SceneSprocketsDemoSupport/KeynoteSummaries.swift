@@ -14,7 +14,7 @@ extension KeynoteDemo {
         "Mirrors": "Planar reflectors turn a flat surface into a real-time mirror.",
         "Opacity & Fades": "Nodes fade in and out, and children inherit their parent's opacity.",
         "Blend Modes": "Materials blend with what is behind them: add, multiply, screen, and more.",
-        "Stochastic": "Stochastic transparency draws overlapping see-through objects without sorting.",
+        "Stochastic Transparency": "Stochastic transparency draws overlapping see-through objects without sorting.",
         "Glass": "Transmissive PBR materials refract whatever is behind them.",
         "PBR Extensions": "Sheen, clearcoat, iridescence, and diffuse transmission extend the PBR model.",
         "Subsurface": "Subsurface scattering lets light glow through wax, skin, and jade.",

@@ -33,7 +33,7 @@ public final class KeynoteDemo: DemoScene {
     // debugging, then add-ons (#310). Slides are built by title, so reordering only means editing this list.
     public static let titles = [
         "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "Lights", "Many Lights",
-        "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
+        "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
         "Actions", "Implicit Animation", "Constraints", "Paths", "Animation Blending", "Deformation",
         "Particles", "Mesh Emitters",
         "Physics", "More Physics", "Post-Processing", "Bloom", "Level of Detail", "Performance", "SwiftECS World",
@@ -350,7 +350,7 @@ public final class KeynoteDemo: DemoScene {
         • Turn Cascades off: one map has to cover the whole long street, and the near posts' shadows go blurry.
         • Resolution scale and bias are per light too, to spend shadow memory where it matters.
         """,
-        "Stochastic": """
+        "Stochastic Transparency": """
         • Crossed, see-through cards, like foliage or hair, cut through each other, so no draw order is right.
         • Left: sorted alpha blending. Whole cards pop in front of each other as they turn.
         • Right: stochastic transparency. Each pixel is covered or not at random, by alpha, and depth sorts it.
@@ -570,7 +570,7 @@ public final class KeynoteDemo: DemoScene {
             [.toggle("Bloom", default: true), .slider("Bloom Threshold", 0.5...4, default: 1), .slider("Bloom Intensity", 0...2, default: 0.6), .slider("Bloom Radius", 1...8, default: 6), .slider("Neon Spin", 0...3, default: 1)]
         case "Shadow Settings":
             [.toggle("Cascades", default: true), .slider("Cascade Count", 2...4, default: 4), .slider("Sun Resolution", 0.25...1, default: 1)]
-        case "Stochastic":
+        case "Stochastic Transparency":
             [.slider("Card Opacity", 0.1...0.9, default: 0.5), .slider("Card Spin", 0...3, default: 1)]
         case "Subsurface":
             [.slider("Subsurface Strength", 0...2, default: 1), .slider("Subsurface Radius", 0...1, default: 0.6), .slider("Subsurface Light Speed", 0...3, default: 1)]
@@ -820,7 +820,7 @@ public final class KeynoteDemo: DemoScene {
             updateMirrors(time: time)
         case "Subsurface":
             updateSubsurface(time: time)
-        case "Stochastic":
+        case "Stochastic Transparency":
             updateCards(time: time)
         case "Shadow Settings":
             updateCascadeSun()
@@ -1521,7 +1521,7 @@ public final class KeynoteDemo: DemoScene {
             var sun = Light(type: .directional, intensity: 2)
             sun.shadowSettings = Light.ShadowSettings(cascadeCount: 4, resolutionScale: 1)
             """, to: slide)
-        case "Stochastic":
+        case "Stochastic Transparency":
             stochasticSlide(slide)
             addCode("""
             let leaf = PBRSceneMaterial(baseColor: [0.3, 0.8, 0.35], opacity: 0.5)

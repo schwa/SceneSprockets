@@ -15295,15 +15295,18 @@ On the keynote demo's Bloom slide, the bloom from the glowing shapes barely show
 ## 672: Stochastic slide title doesn't say what it shows
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:xs
 created: 2026-11-26T20:02:02Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-01T21:11:12Z
+closed: 2026-12-01T21:11:12Z
 +++
 
 The keynote demo's slide titled "Stochastic" demonstrates stochastic transparency, but the title alone doesn't say so. Suggested title (per user): "Stochastic Transparency".
+
+- `2026-12-01T21:11:12Z`: Renamed slide to 'Stochastic Transparency'.
 
 ---
 
