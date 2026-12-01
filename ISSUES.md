@@ -15224,12 +15224,13 @@ Expected: the #620 cases (noise, texcoord transforms, math on images, images on 
 ## 668: Particles always run in reverse-Z, so they test depth wrongly in a normal-Z view
 
 +++
-status: open
+status: blocked
 priority: medium
 kind: bug
 labels: effort:s, area:renderer
+depends: 325
 created: 2026-11-24T17:45:09Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-01T21:13:23Z
 +++
 
 Particles.swift:107 sets runtime.reverseZ = true for every view. Since #325 a view can use normal Z, but the particle runtime is not told. In a normal-Z view, particle depth tests, depth clears and scene-depth collision run the wrong way.
@@ -15242,6 +15243,8 @@ Expected: particles occlude and are occluded correctly.
 Actual: depth tests are inverted.
 
 MetalSprocketsParticles already supports both directions via ParticleSystemRuntime.reverseZ (MetalSprocketsParticles#144, #246).
+
+- `2026-12-01T21:13:23Z`: Blocked: #325 (normal-Z views) is not done; all views are reverse-Z today, so particles are currently correct.
 
 ---
 
