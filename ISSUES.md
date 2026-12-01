@@ -14996,12 +14996,13 @@ The Animation Blending slide (KeynoteDemo.animationBlendingSlide) blends two han
 ## 657: SceneView does not make its targets readable for decals, order-independent transparency or contact shadows
 
 +++
-status: open
+status: closed
 priority: medium
 kind: bug
 labels: area:ui, effort:s
 created: 2026-11-23T12:31:06Z
-updated: 2026-11-23T12:31:09Z
+updated: 2026-12-01T21:13:13Z
+closed: 2026-12-01T21:13:13Z
 +++
 
 SceneView makes its drawable and depth readable (framebufferOnly false, depth shaderRead, not memoryless) only when it has shadows, fog, post-processing or auto exposure (needsPostPasses). Decals (#397), Environment.orderIndependentTransparency (#494) and Environment.contactShadows (#495) also need readable targets, so in a SceneView without those other features they are silently not drawn.
@@ -15011,6 +15012,8 @@ Steps:
 
 Expected: the decal draws.
 Actual: nothing is drawn; the same scene in an OffscreenRenderer with Shadows.requiredColorUsage draws the decal.
+
+- `2026-12-01T21:13:13Z`: SceneView now keeps targets readable for DecalRenderer, orderIndependentTransparency and contactShadows. Not verified visually.
 
 ---
 

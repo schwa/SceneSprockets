@@ -444,6 +444,8 @@ public struct SceneView: View {
     // Read when SwiftUI updates the view; setting fog later needs a view update to take effect.
     private var needsPostPasses: Bool {
         shadows != nil || sceneGraph.fog != nil || sceneGraph.postProcessing != nil || autoExposure != nil
+            || sceneGraph.environment.orderIndependentTransparency || sceneGraph.environment.contactShadows != nil
+            || renderers.contains { $0 is DecalRenderer }
     }
 
     /// The camera that the view uses when the scene has no camera node.
