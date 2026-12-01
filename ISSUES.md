@@ -15121,10 +15121,12 @@ MetalFX spatial antialiasing (built into MetalSprocketAddOns)
 ## 663: Cryptic 'LTC' abbreviation in lighting shader names
 
 +++
-status: new
+status: open
 priority: low
-kind: none
+kind: task
+labels: area:renderer, effort:s
 created: 2026-11-23T14:37:43Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 The area-light code uses the bare abbreviation 'LTC' (Linearly Transformed Cosines, Heitz et al. 2016) in file and symbol names, e.g. `MetalSprocketsLightingLTC.h`, `kLightingLTC1`, `kLightingLTC2`. Readers without graphics-research background can't tell what these are from the name alone.
@@ -15137,10 +15139,12 @@ Name it after the inventors (Heitz et al.) instead of the acronym, so readers kn
 ## 664: Use hypbr materials in SceneSprockets
 
 +++
-status: new
+status: open
 priority: low
-kind: none
+kind: feature
+labels: area:materials, effort:l
 created: 2026-11-23T14:42:16Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 SceneSprockets has no source of realistic, seamless PBR materials for demos and lighting tests.
@@ -15217,11 +15221,12 @@ Expected: the #620 cases (noise, texcoord transforms, math on images, images on 
 ## 668: Particles always run in reverse-Z, so they test depth wrongly in a normal-Z view
 
 +++
-status: new
+status: open
 priority: medium
 kind: bug
-labels: area:rendering, effort:s
+labels: effort:s, area:renderer
 created: 2026-11-24T17:45:09Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 Particles.swift:107 sets runtime.reverseZ = true for every view. Since #325 a view can use normal Z, but the particle runtime is not told. In a normal-Z view, particle depth tests, depth clears and scene-depth collision run the wrong way.
@@ -15240,10 +15245,12 @@ MetalSprocketsParticles already supports both directions via ParticleSystemRunti
 ## 669: Keynote demo on macOS cannot show source code and description at the same time
 
 +++
-status: new
+status: open
 priority: medium
 kind: enhancement
+labels: area:demo, effort:s
 created: 2026-11-26T19:58:15Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 On macOS there is room to show a slide's source code and its description together, but the keynote demo shows only one at a time.
@@ -15253,10 +15260,12 @@ On macOS there is room to show a slide's source code and its description togethe
 ## 670: MaterialX marble sphere pattern shifts as the sphere moves
 
 +++
-status: new
+status: open
 priority: medium
 kind: bug
+labels: area:materials, effort:s
 created: 2026-11-26T19:58:15Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 In the keynote demo's MaterialX slide, the marble (standard_surface_marble_solid) sphere's pattern animates while the slide slides in and out, and as the sphere spins. The pattern should stay fixed to the sphere's surface.
@@ -15268,10 +15277,12 @@ MaterialX's <position> node defaults to object space, but the PBR shading contex
 ## 671: Bloom slide: light bleed onto the cubes is hard to see
 
 +++
-status: new
+status: open
 priority: medium
 kind: bug
+labels: area:demo, effort:s
 created: 2026-11-26T20:02:02Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 On the keynote demo's Bloom slide, the bloom from the glowing shapes barely shows bleeding onto the cubes.
@@ -15281,10 +15292,12 @@ On the keynote demo's Bloom slide, the bloom from the glowing shapes barely show
 ## 672: Stochastic slide title doesn't say what it shows
 
 +++
-status: new
-priority: medium
+status: open
+priority: low
 kind: enhancement
+labels: area:demo, effort:xs
 created: 2026-11-26T20:02:02Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 The keynote demo's slide titled "Stochastic" demonstrates stochastic transparency, but the title alone doesn't say so. Suggested title (per user): "Stochastic Transparency".
@@ -15294,10 +15307,12 @@ The keynote demo's slide titled "Stochastic" demonstrates stochastic transparenc
 ## 673: Investigate Metal-PathTracer-arm64 as a path tracing reference
 
 +++
-status: new
+status: open
 priority: low
 kind: task
+labels: research, area:renderer, effort:m
 created: 2026-11-30T18:04:44Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 Investigate https://github.com/dariopagliaricci/Metal-PathTracer-arm64 (MIT) as a reference for path tracing in SceneSprockets.
@@ -15309,11 +15324,12 @@ It is a standalone C++/ObjC++/Metal research renderer, not a library. Areas of i
 ## 674: Investigate render graph techniques from 'Practical Efficient Rendergraphs'
 
 +++
-status: new
+status: open
 priority: low
 kind: task
 labels: research, area:renderer, effort:m
 created: 2026-11-30T18:09:26Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 Source: https://ipotrick.github.io/site/blogs/practical-efficient-rendergraphs/
@@ -15361,10 +15377,12 @@ Reference: [Real Cameras are Radiometric](https://arxiv.org/html/2611.25265v2)
 ## 676: Breaking MetalSprockets bumps need manual, ordered releases across many repos and break CI
 
 +++
-status: new
+status: open
 priority: medium
-kind: bug
+kind: task
+labels: area:build, effort:m
 created: 2026-11-30T22:41:35Z
+updated: 2026-12-01T21:02:20Z
 +++
 
 A breaking MetalSprockets release (0.3.x to 0.4.x) has to be carried by hand through every package in the graph, in dependency order. Each step is easy to get wrong, and mistakes only show up in CI after a tag is pushed.
