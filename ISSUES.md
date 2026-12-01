@@ -14539,6 +14539,8 @@ Actual: the slide is framed for the whole window; its edges and the ends of code
 
 Open question: should the scene view stop at the sidebar's and inspector's edges, for every demo? Proposed: yes. Related: #630.
 
+- `2026-12-01T21:20:48Z`: SceneDemoView on macOS now ignores only the vertical safe area, so the scene should stop at the sidebar and inspector. Builds and tests pass; needs a visual check before closing.
+
 ---
 
 ## 630: Keynote code samples are drawn as textured planes in the 3D scene

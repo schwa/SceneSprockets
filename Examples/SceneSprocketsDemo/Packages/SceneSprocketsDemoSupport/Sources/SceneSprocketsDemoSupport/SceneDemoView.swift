@@ -72,8 +72,13 @@ struct SceneDemoContentView: View {
 
     var body: some View {
         DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, showsStatistics: showsStatistics, statisticsInsets: safeAreaInsets, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
-        // Fill the window behind the navigation bar and home indicator, so no bands show around the scene.
+        // Fill the window behind the navigation bar and home indicator, so no bands show around the scene. On macOS,
+        // stop at the sidebar and inspector, so demos framed for the scene view are not hidden under them (#629).
+        #if os(macOS)
+        .ignoresSafeArea(edges: .vertical)
+        #else
         .ignoresSafeArea()
+        #endif
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeAreaInsets = $0 }
         #if os(iOS)
         // An inline title keeps the top safe area to the toolbar's height, so the statistics sit just below it.
