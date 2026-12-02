@@ -38,7 +38,7 @@ public final class KeynoteDemo: DemoScene {
         "Particles", "Mesh Emitters",
         "Physics", "More Physics", "Post-Processing", "Bloom", "Level of Detail", "Performance", "SwiftECS World",
         "Hit Testing", "Gizmos", "Debug Views",
-        "Point Clouds", "Terrain", "Metaballs", "Voxels", "Toon",
+        "Point Clouds", "Terrain", "Signed Distance Fields", "Voxels", "Toon",
         "Thank You"
     ]
 
@@ -59,7 +59,7 @@ public final class KeynoteDemo: DemoScene {
     // Per-slide state: each is used only while its slide is showing.
     private let shadowRenderer = Shadows(intensity: 0.75, softness: 2)
     // Decals read the scene's depth, which the view keeps readable when shadows are on (#644).
-    private static let shadowedTitles: Set<String> = ["Shadows", "Shadow Settings", "Fog", "Decals", "Metaballs", "Voxels", "Toon"]
+    private static let shadowedTitles: Set<String> = ["Shadows", "Shadow Settings", "Fog", "Decals", "Signed Distance Fields", "Voxels", "Toon"]
     private var shuffleCubes: [SceneGraph.Node] = []
     private var sinceShuffle: Float = 0
     private var blendMixer: SceneGraph.AnimationMixer?
@@ -475,9 +475,11 @@ public final class KeynoteDemo: DemoScene {
         • A concurrent binary tree splits triangles near the camera and merges them far away.
         • Lit by the scene's directional light; heights are exaggerated here.
         """,
-        "Metaballs": """
+        "Signed Distance Fields": """
         • An add-on: import SceneSprocketsAddOns and add SignedDistanceRenderer.
         • Spheres in a smooth union merge as they move, raymarched on the GPU every frame.
+        • SDF Shape shows the other operations: Carved (smooth subtraction), Lens (smooth intersection), and Chain
+          (capsules in a smooth union).
         • Lit like PBR (or Blinn-Phong) meshes; they write depth, and cast and receive shadows.
         """,
         "Voxels": """
@@ -654,8 +656,8 @@ public final class KeynoteDemo: DemoScene {
             [.toggle("Auto-roll", default: true)]
         case "More Physics":
             [.toggle("Physics Debug", default: false), .slider("Walk Speed", 0...4, default: 1.5)]
-        case "Metaballs":
-            [.slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
+        case "Signed Distance Fields":
+            [.choice("SDF Shape", SDFDemo.scenes, default: 0), .slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
         case "Voxels":
             [.choice("Voxel Lighting", lightingModels, default: 1)]
         case "Toon":
@@ -814,7 +816,7 @@ public final class KeynoteDemo: DemoScene {
             updateDebugView(deltaTime: deltaTime)
         case "SwiftECS World":
             boids?.step(deltaTime: deltaTime)
-        case "Metaballs":
+        case "Signed Distance Fields":
             updateMetaballs(time: time)
         case "Voxels":
             updateVoxelLighting()
@@ -1484,7 +1486,7 @@ public final class KeynoteDemo: DemoScene {
             let teapot = SceneGraph.Node(shape: .teapot(), material: material)
             SceneView(scene, renderers: renderers + [ToonRenderer()])
             """, to: slide)
-        case "Metaballs":
+        case "Signed Distance Fields":
             metaballsSlide(slide)
             addTag("Add-On", below: 4, to: slide)
             addCode("""
@@ -1883,7 +1885,12 @@ public final class KeynoteDemo: DemoScene {
             )
             return .sphere(radius: radius + 0.1 * sin(phase * 3 + time), transform: .init(translation: position))
         }
-        try? metaballs.setSignedDistanceShape(.smoothUnion(spheres, smoothing: smoothing), surface: (values["Metaball Lighting"] ?? 0) == 0 ? .pbr(metaballMaterial) : .blinnPhong(.plastic([0.3, 0.55, 0.95], shininess: 48)), device: demoDevice)
+        // The other SDF Shape choices are the Signed Distance Fields demo's shapes (#680).
+        let choice = Int((values["SDF Shape"] ?? 0).rounded())
+        let shape: SignedDistanceShape = choice > 0 && choice < SDFDemo.scenes.count
+            ? SDFDemo.shape(scene: SDFDemo.scenes[choice], time: time, smoothing: smoothing, blobs: count)
+            : .smoothUnion(spheres, smoothing: smoothing)
+        try? metaballs.setSignedDistanceShape(shape, surface: (values["Metaball Lighting"] ?? 0) == 0 ? .pbr(metaballMaterial) : .blinnPhong(.plastic([0.3, 0.55, 0.95], shininess: 48)), device: demoDevice)
     }
 
     // The slide's code sample, shown as SwiftUI text over the bottom of the view while the slide is current (#630).

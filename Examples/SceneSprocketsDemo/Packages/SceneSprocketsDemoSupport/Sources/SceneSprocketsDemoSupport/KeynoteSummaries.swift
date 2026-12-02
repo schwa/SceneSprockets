@@ -43,7 +43,7 @@ extension KeynoteDemo {
         "Debug Views": "See normals, UVs, and wireframes with a single modifier.",
         "Point Clouds": "Render large point clouds, like this galaxy.",
         "Terrain": "Build terrain from real elevation data.",
-        "Metaballs": "Signed distance shapes melt smoothly into each other.",
+        "Signed Distance Fields": "Raymarched signed distance shapes merge, carve and intersect smoothly.",
         "Voxels": "Load MagicaVoxel scenes as blocky models.",
         "Toon": "Cel shading and outlines give a hand-drawn look."
     ]

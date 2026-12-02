@@ -15491,15 +15491,18 @@ The Shadows demo shows directional, spot and point light shadows, shadow intensi
 ## 680: Keynote shows only metaballs from the signed distance field features
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
-updated: 2026-12-02T17:29:17Z
+updated: 2026-12-02T17:55:09Z
+closed: 2026-12-02T17:55:09Z
 +++
 
 The Signed Distance Fields demo shows merging metaballs, a carved box, a lens and a capsule chain. The keynote's Metaballs slide shows only the metaballs.
+
+- `2026-12-02T17:55:09Z`: Renamed the Metaballs slide to Signed Distance Fields and added an SDF Shape choice: Metaballs, Carved, Lens, Chain.
 
 ---
 
