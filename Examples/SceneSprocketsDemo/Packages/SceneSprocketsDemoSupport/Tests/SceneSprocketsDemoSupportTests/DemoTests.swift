@@ -178,6 +178,18 @@ func gizmosSlideEditorGizmosWaitForTheTransition() throws {
     #expect(keynote.editorGizmos.isEmpty, "leaving")
 }
 
+// #686: the Instancing slide has no in-scene count; its description says how many crates draw, and how.
+@Test
+@MainActor
+func instancingSlideDescriptionHasTheCrateCount() throws {
+    let keynote = try keynoteShowing("Instancing")
+    keynote.values["Crate Grid"] = 4
+    keynote.update(time: 0, deltaTime: 1.0 / 60)
+    let summary = try #require(keynote.codeSamplePlacements.first { abs($0.offset) < 0.01 }?.summary)
+    #expect(summary.hasPrefix("16 crates"))
+    #expect(keynote.sceneGraph.root.childNode(withLabel: "Crate Count") == nil)
+}
+
 // #616: the Lights slide has an ambient light node that the Ambient Light slider sets.
 @Test
 @MainActor
@@ -206,7 +218,7 @@ func materialsSlideHasParallaxTile() throws {
 @Test
 @MainActor
 func performanceSlideExplicitInstancingDrawsTheSameCrates() throws {
-    let keynote = try keynoteShowing("Performance")
+    let keynote = try keynoteShowing("Instancing")
     keynote.update(time: 0.5, deltaTime: 1.0 / 60)
     func crateEntries() -> [SceneGraph.MeshEntry] {
         keynote.sceneGraph.meshEntries().filter { $0.node.label == "Crate" || $0.node.label == "Instanced Crates" }

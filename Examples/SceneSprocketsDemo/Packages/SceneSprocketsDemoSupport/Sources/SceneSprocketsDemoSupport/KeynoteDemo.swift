@@ -36,7 +36,7 @@ public final class KeynoteDemo: DemoScene {
         "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
         "Actions", "Implicit Animation", "Constraints", "Paths", "Animation Blending", "Deformation",
         "Particles", "Mesh Emitters",
-        "Physics", "More Physics", "Post-Processing", "Bloom", "Level of Detail", "Performance", "SwiftECS World",
+        "Physics", "More Physics", "Post-Processing", "Bloom", "Level of Detail", "Instancing", "SwiftECS World",
         "Hit Testing", "Gizmos", "Debug Views",
         "Point Clouds", "Terrain", "Signed Distance Fields", "Voxels", "Toon",
         "Thank You"
@@ -176,12 +176,11 @@ public final class KeynoteDemo: DemoScene {
     private var trackNode: SceneGraph.Node?
     private var cars: [(node: SceneGraph.Node, fraction: Float)] = []
     private var slideEmitters: [String: (node: SceneGraph.Node, system: SceneParticleSystem)] = [:]
-    private var crateCountLabel: SceneGraph.Node?
     private var crateGrid: SceneGraph.Node?
     // The Lights slide's ambient light node (#616).
     private var ambientLight: SceneGraph.Node?
     private var categoryRedLight: SceneGraph.Node?
-    // Explicit instancing on the Performance slide (#614): one instancedMesh node per material, with the indices of
+    // Explicit instancing on the Instancing slide (#614): one instancedMesh node per material, with the indices of
     // its crates in `crates`.
     private var instancedCrateGroups: [(node: SceneGraph.Node, mesh: MetalMesh, material: any SceneMaterial, crateIndices: [Int])] = []
     private var galaxy: SceneGraph.Node?
@@ -516,7 +515,7 @@ public final class KeynoteDemo: DemoScene {
         • Each node can switch to simpler meshes as it moves away from the camera.
         • The far shapes switch to meshes with fewer triangles.
         """,
-        "Performance": """
+        "Instancing": """
         • The same mesh and material draw as one instanced call.
         • Nodes outside the view are culled, so thousands of nodes stay fast.
         • Explicit Instancing swaps the crate nodes for three instancedMesh nodes, one per color: one node holds
@@ -639,7 +638,7 @@ public final class KeynoteDemo: DemoScene {
             ]
         case "Level of Detail":
             [.toggle("Animate Distance", default: true), .slider("Distance", 11...27, default: 15)]
-        case "Performance":
+        case "Instancing":
             [.toggle("Wave", default: true), .slider("Crate Grid", 1...Float(crateGridSize), default: Float(crateGridSize)), .toggle("Explicit Instancing", default: false)]
         case "SwiftECS World":
             [.slider("Cohesion", 0...2, default: 0.6), .slider("Alignment", 0...2, default: 0.8), .slider("Separation", 0...1, default: 0.35)]
@@ -735,7 +734,7 @@ public final class KeynoteDemo: DemoScene {
             }
             let offset = (Float(index) * Self.spacing - cameraX) / visibleWidth
             if abs(offset) < 1.5 {
-                placements.append(CodeSamplePlacement(code: code, offset: offset, summary: Self.summaries[Self.titles[index]]))
+                placements.append(CodeSamplePlacement(code: code, offset: offset, summary: summary(forSlideAt: index)))
             }
         }
         if placements != codeSamplePlacements {
@@ -805,7 +804,7 @@ public final class KeynoteDemo: DemoScene {
             for (index, node) in detailed.enumerated() {
                 node.transform.translation.z = animates ? -6 + sin(time * 0.8 + Float(index) * 2.1) * 8 : 13 - self[value: "Distance"]
             }
-        case "Performance":
+        case "Instancing":
             if self[flag: "Explicit Instancing"] {
                 updateInstancedCrates(time: self[flag: "Wave"] ? time : nil)
             } else if self[flag: "Wave"] {
@@ -1170,7 +1169,7 @@ public final class KeynoteDemo: DemoScene {
                     emitter.node.particleSystems = self[flag: name] ? [emitter.system] : []
                 }
             }
-        case "Performance":
+        case "Instancing":
             if changed("Crate Grid", "Explicit Instancing") {
                 setCrateCount(Int(self[value: "Crate Grid"].rounded()))
             }
@@ -1220,7 +1219,7 @@ public final class KeynoteDemo: DemoScene {
         }
     }
 
-    // Shows the first `size` × `size` crates of the grid, and says how many show.
+    // Shows the first `size` × `size` crates of the grid.
     private func setCrateCount(_ size: Int) {
         let full = Self.crateGridSize
         let isInstanced = values["Explicit Instancing"].map { $0 != 0 } ?? false
@@ -1233,16 +1232,18 @@ public final class KeynoteDemo: DemoScene {
         if isInstanced {
             updateInstancedCrates(time: nil)
         }
-        guard let crateCountLabel else {
-            return
+    }
+
+    // The slide's description. The Instancing slide's says how many crates it draws, and how (#686).
+    private func summary(forSlideAt index: Int) -> String? {
+        let title = Self.titles[index]
+        guard title == "Instancing" else {
+            return Self.summaries[title]
         }
-        crateCountLabel.removeAllChildren()
-        addTitle(isInstanced ? "\(size * size) crates, 3 instanced-mesh nodes" : "\(size * size) crates, 3 draw calls", size: 0.35, y: 3, color: [0.6, 0.65, 0.75], to: crateCountLabel)
-        // While building, the slide is not in `slides` yet; init tags it afterwards.
-        if let index = Self.titles.firstIndex(of: "Performance"), slides.indices.contains(index) {
-            Self.isolateLights(of: slides[index], index: index)
-            hierarchyDidChange()
-        }
+        let size = Int((values["Crate Grid"] ?? Float(Self.crateGridSize)).rounded())
+        let isInstanced = values["Explicit Instancing"].map { $0 != 0 } ?? false
+        let how = isInstanced ? "three instancedMesh nodes, one per color" : "three instanced draw calls, one per color"
+        return "\(size * size) crates with the same mesh draw as \(how). Crates outside the view are culled."
     }
 
     private func toggleVideo() {
@@ -1527,7 +1528,7 @@ public final class KeynoteDemo: DemoScene {
                 SceneGraph.LevelOfDetail(mesh: low, distance: 22),
             ]
             """, to: slide)
-        case "Performance":
+        case "Instancing":
             performanceSlide(slide)
             addCode("""
             // Same mesh + material: one instanced draw per color.
@@ -3394,7 +3395,6 @@ public final class KeynoteDemo: DemoScene {
             node.isVisible = false
             return (node, box, materials[materialIndex], indices)
         }
-        crateCountLabel = slide.addChild(SceneGraph.Node(label: "Crate Count"))
         setCrateCount(size)
     }
 

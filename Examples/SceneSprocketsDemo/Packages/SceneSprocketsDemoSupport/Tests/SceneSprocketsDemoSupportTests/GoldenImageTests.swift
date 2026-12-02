@@ -39,7 +39,7 @@ struct GoldenImageTests {
         Case(name: "scenekit-features-shadows", demo: "scenekit-features", values: ["Shadows": 1]),
         Case(name: "keynote-materials", demo: "keynote", slide: "Materials"),
         Case(name: "keynote-deformation", demo: "keynote", frames: 30, slide: "Deformation"),
-        Case(name: "keynote-performance", demo: "keynote", frames: 30, slide: "Performance"),
+        Case(name: "keynote-instancing", demo: "keynote", frames: 30, slide: "Instancing"),
         Case(name: "keynote-gltf", demo: "keynote", frames: 30, slide: "glTF & Model I/O"),
         Case(name: "keynote-particles", demo: "keynote", frames: 60, slide: "Particles"),
         // #644: decals on the ground and over the step's edge.

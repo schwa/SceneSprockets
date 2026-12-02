@@ -36,7 +36,7 @@ extension KeynoteDemo {
         "Post-Processing": "Color grading and vignettes change the look of the whole frame.",
         "Bloom": "Bright areas glow and bleed into their surroundings.",
         "Level of Detail": "Distant objects swap to simpler meshes automatically.",
-        "Performance": "Instancing and culling draw thousands of objects quickly.",
+        "Instancing": "Instancing and culling draw thousands of objects quickly.",
         "SwiftECS World": "The scene graph doubles as an ECS world for systems like flocking.",
         "Hit Testing": "Find which node a tap or ray hits.",
         "Gizmos": "Drag handles to move, rotate, and scale nodes in place.",

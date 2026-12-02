@@ -15611,18 +15611,21 @@ The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave o
 ## 686: Keynote Performance slide is named for the wrong thing and shows its stats as an in-scene subtitle
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:55:49Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:09:26Z
+closed: 2026-12-02T21:09:26Z
 +++
 
 The keynote's Performance slide shows instancing ("464 crates, 3 draw calls"), but its title is "Performance". The crate and draw-call counts are drawn as a subtitle in the scene instead of in the slide's description.
 
 ## Proposed fix (per schwa)
 Rename the slide to "Instancing", remove the in-scene subtitle, and put its information in the slide's description.
+
+- `2026-12-02T21:09:26Z`: Renamed to Instancing, removed the in-scene crate count, and the slide description now gives the count and how they draw.
 
 ---
 
