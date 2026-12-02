@@ -15568,7 +15568,7 @@ Use a better video.
 status: new
 priority: low
 kind: bug
-labels: area:demo,effort:s
+labels: area:demo, effort:s
 created: 2026-12-02T20:54:45Z
 +++
 
@@ -15583,6 +15583,37 @@ Actual: it is visible during the transition.
 
 ## Proposed fix (per schwa)
 Do not show the circle until the transition into the slide has finished, and hide it as the transition out starts.
+
+---
+
+## 685: Keynote slide descriptions leave out concrete details
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo, effort:s
+created: 2026-12-02T20:55:49Z
++++
+
+The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave out details that make a slide's point, for example how many lights the Many Lights slide is drawing.
+
+---
+
+## 686: Keynote Performance slide is named for the wrong thing and shows its stats as an in-scene subtitle
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo,effort:s
+created: 2026-12-02T20:55:49Z
++++
+
+The keynote's Performance slide shows instancing ("464 crates, 3 draw calls"), but its title is "Performance". The crate and draw-call counts are drawn as a subtitle in the scene instead of in the slide's description.
+
+## Proposed fix (per schwa)
+Rename the slide to "Instancing", remove the in-scene subtitle, and put its information in the slide's description.
 
 ---
 
