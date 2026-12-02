@@ -72,6 +72,11 @@ struct SceneDemoContentView: View {
 
     var body: some View {
         DemoSceneContent(scene: scene, delegate: delegate, isImmersive: isImmersive, showsStatistics: showsStatistics, statisticsInsets: safeAreaInsets, cameraMatrix: $cameraMatrix, gizmo: gizmo, selectionOutline: selectionOutline)
+        .background {
+            if let background = scene.viewBackground {
+                background
+            }
+        }
         // Fill the window behind the navigation bar and home indicator, so no bands show around the scene. On macOS,
         // stop at the sidebar and inspector, so demos framed for the scene view are not hidden under them (#629).
         #if os(macOS)

@@ -116,6 +116,8 @@ open class DemoScene {
     public var contextActions: [DemoAction] = []
     // Swift code shown over the bottom of the view, such as the keynote's current slide's sample (#630).
     public var codeSample: String?
+    // Drawn behind the scene; the scene must clear to transparent (background .color with alpha 0) to show it.
+    @ObservationIgnored public var viewBackground: LinearGradient?
     // Whether the toolbar shows the transform gizmo's mode and space pickers.
     @ObservationIgnored public var showsGizmoControls = true
     // Code samples on screen and their horizontal offsets as fractions of the view's width, so they move with their

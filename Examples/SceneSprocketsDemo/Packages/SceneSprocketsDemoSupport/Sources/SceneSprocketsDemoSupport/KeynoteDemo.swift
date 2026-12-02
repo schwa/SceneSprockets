@@ -194,6 +194,9 @@ public final class KeynoteDemo: DemoScene {
             parameters: [.choice("Slide", Self.titles), .toggle("Auto-advance", default: false), .slider("Seconds per Slide", 2...15, default: 6)]
         )
         usesSceneCamera = true
+        // A slight SwiftUI gradient behind a transparent scene, instead of flat black (#677).
+        sceneGraph.environment.background = .color([0, 0, 0, 0])
+        viewBackground = LinearGradient(colors: [Color(white: 0.16), Color(white: 0.03)], startPoint: .top, endPoint: .bottom)
         // Slides are presented, not edited.
         showsGizmoControls = false
         for (index, title) in Self.titles.enumerated() {

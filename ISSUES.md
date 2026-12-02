@@ -15431,17 +15431,21 @@ There is no single list of which repos and which nested Package.swift / Package.
 ## 677: Keynote demo background is flat black
 
 +++
-status: new
+status: closed
 priority: low
 kind: enhancement
-labels: area:demo,effort:xs
+labels: area:demo, effort:xs
 created: 2026-12-01T21:47:54Z
+updated: 2026-12-02T17:19:28Z
+closed: 2026-12-02T17:19:28Z
 +++
 
 The keynote demo draws every slide over a pure black background, which looks flat.
 
 ## Proposed fix (per schwa)
 Use a slight gradient instead of pure black.
+
+- `2026-12-02T17:19:28Z`: Keynote clears to transparent and draws a SwiftUI LinearGradient behind the scene.
 
 ---
 
