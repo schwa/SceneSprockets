@@ -299,27 +299,27 @@ public final class KeynoteDemo: DemoScene {
         "SceneSprockets": """
         • SceneSprockets is a scene graph for Swift, built on MetalSprockets.
         • Every slide in this talk is a live scene, rendered with the library.
-        • Watch the title: it breaks into 3D letters when we move on.
+        • When we go to the next slide, the title breaks into 3D letters.
         """,
         "SceneView": """
         • SceneView is the SwiftUI view: give it a scene graph and some renderers.
-        • .sceneCameraControl() gives you orbit and zoom for free.
-        • Shadows are one more argument.
+        • .sceneCameraControl() adds orbit and zoom.
+        • .sceneShadows(_:) adds shadows.
         """,
         "Scene Graph": """
         • A tree of nodes. Each node has a transform, and children move with their parent.
-        • The planet orbits because its parent spins; the moon rides along on the planet.
+        • The planet orbits because its parent node turns. The moon is a child of the planet, so it moves with it.
         • Nodes are stored in a SwiftECS world, so large scenes stay fast.
         """,
         "Shapes": """
         • Built-in shapes: box, sphere, cylinder, teapot, cone, capsule, torus, plus 3D text and extruded paths.
-        • One line each: Node(shape:material:).
-        • The Utah teapot is a built-in shape now.
+        • Make each one with Node(shape:material:).
+        • The Utah teapot is a built-in shape.
         """,
         "Materials": """
         • Top row: Blinn-Phong, getting shinier from left to right.
         • Middle row: PBR metals, from rough to polished.
-        • Bottom row: PBR plastics; the last two have a clear coat, like car paint.
+        • Bottom row: PBR plastics. The last two have a clear coat, like car paint.
         • Both material types render in the same scene.
         • Right: a flat tile with a brick height map. Parallax occlusion mapping makes the bricks look deep,
           with no extra geometry and no tangents.
@@ -339,25 +339,25 @@ public final class KeynoteDemo: DemoScene {
         • The keynote itself uses them so each slide's lights reach only that slide.
         """,
         "Many Lights": """
-        • Hundreds of short-range point lights, with no special setup.
+        • Hundreds of short-range point lights. They need no special setup.
         • From 16 lights on, a compute pass sorts lights into a grid of view clusters.
         • Each pixel then shades only the lights in its cluster, not every light.
-        • Blinn-Phong and PBR both use the clusters; the result matches shading every light.
+        • Blinn-Phong and PBR both use the clusters. The result is the same as when every pixel shades every light.
         """,
         "Shadows": """
         • Shadow maps from directional, spot and point lights: switch with Shadow Light.
-        • Turn them on in SceneView with Shadows; intensity, softness and color are settings.
+        • Turn them on in SceneView with Shadows. Intensity, softness and color are settings.
         • A mesh can stop receiving shadows: turn off Floor Receives Shadows.
         """,
         "Fog": """
         • Fog is one property on the scene graph: sceneGraph.fog.
-        • Volumetric fog scatters the moonlight in the air; the pillars' shadows cut shafts through it.
+        • Volumetric fog scatters the moonlight in the air. The shadows of the pillars cut shafts through it.
         • It marches each pixel's ray through the shadow map, so it needs shadows on.
         • Distance fog (start and end distances) is also available, alone or with it.
         """,
         "Bloom": """
         • Bloom makes bright light glow past its edges, like neon signs and the sun through a lens.
-        • One setting: sceneGraph.postProcessing.bloom, with a threshold, intensity and radius.
+        • Set sceneGraph.postProcessing.bloom, with a threshold, intensity and radius.
         • With bloom on, the scene is drawn in floating point (HDR), so these tubes can be far brighter than white.
         • Bloom, exposure and tone mapping then run as post passes over the whole frame.
         """,
@@ -365,29 +365,29 @@ public final class KeynoteDemo: DemoScene {
         • Each light can override the scene's shadow settings: Light.shadowSettings.
         • Cascades split a sun's shadow map by distance from the camera: sharp shadows near, coarser far away.
         • Turn Cascades off: one map has to cover the whole long street, and the near posts' shadows go blurry.
-        • Resolution scale and bias are per light too, to spend shadow memory where it matters.
+        • Each light also has its own resolution scale and bias, so you can give more shadow memory to the important lights.
         """,
         "Stochastic Transparency": """
         • Crossed, see-through cards, like foliage or hair, cut through each other, so no draw order is right.
         • Left: sorted alpha blending. Whole cards pop in front of each other as they turn.
         • Right: stochastic transparency. Each pixel is covered or not at random, by alpha, and depth sorts it.
-        • No sorting at all. Noisy with one sample; it looks best with 4x MSAA.
+        • It needs no sorting. With one sample it is noisy. It looks best with 4x MSAA.
         """,
         "Subsurface": """
         • Skin, wax and marble let light in and scatter it under the surface, so their shadow edge glows softly.
         • Left: plain PBR. Right: the same material with subsurface scattering, tinted red like skin.
-        • It wraps the diffuse light past the terminator; strength and radius are two material values.
-        • An approximation that costs almost nothing; thin surfaces like leaves use diffuse transmission instead.
+        • It wraps the diffuse light past the shadow edge. Strength and radius are two material values.
+        • It is an approximation with a very small cost. For thin surfaces, like leaves, use diffuse transmission.
         """,
         "Mirrors": """
         • A node with planarReflector becomes a mirror: its plane shows the scene reflected in it.
         • Each frame the scene is drawn once more from the camera mirrored in the plane, into a texture.
-        • PBR materials on the node use it instead of the environment's reflections; rougher surfaces blur it.
+        • PBR materials on the node use it instead of the environment reflections. Rougher surfaces blur it.
         • Like a polished floor or still water. One mirror per frame.
         """,
         "Decals": """
         • A decal projects an image onto whatever surfaces are inside a box: road markings, paw prints, warning bands.
-        • It is a DecalMaterial on a box-shaped node; the node's transform places and sizes the projector.
+        • It is a DecalMaterial on a box-shaped node. The transform of the node sets the position and size of the projector.
         • The moving arrow and the paw prints wrap over the step and fade on its steep side, past the maximum angle.
         • A projector pointing sideways wraps a hazard band around the curved barrel.
         • Decals draw after the scene from its depth, so they need no changes to the meshes they land on.
@@ -398,7 +398,7 @@ public final class KeynoteDemo: DemoScene {
         """,
         "Blend Modes": """
         • Each material has a render state: blend mode, fill mode, culling, depth.
-        • Additive blending mixes the colored lights; the wireframe uses the lines fill mode.
+        • Additive blending mixes the colored lights. The wireframe uses the lines fill mode.
         """,
         "Glass": """
         • PBR transmission: the glass refracts what is behind it.
@@ -419,13 +419,13 @@ public final class KeynoteDemo: DemoScene {
         """,
         "glTF & Model I/O": """
         • Load glTF files and anything Model I/O reads (OBJ, USD) into a scene graph.
-        • The plant is glTF with its animation; the fireflies carry point lights.
+        • The plant is a glTF file with its animation. Each firefly has a point light.
         """,
         "MaterialX": """
         • An add-on: import SceneSprocketsMaterialX and load a .mtlx file.
         • Each material becomes a PBR material: gold is standard_surface, the car paint is open_pbr_surface,
           the jade is gltf_pbr.
-        • The car paint's color comes from a small node graph; math on constants is worked out at load.
+        • The color of the car paint comes from a small node graph. Math on constants is calculated when the file loads.
         • Bottom row: examples from the MaterialX repository. Brick, marble and brass are node graphs with noise,
           masks and tiled images, compiled to Metal with function stitching and run per pixel.
         """,
@@ -444,12 +444,12 @@ public final class KeynoteDemo: DemoScene {
         "Paths": """
         • A node's path is a smooth curve (Catmull-Rom) through points, in the node's own space.
         • The followPath constraint keeps each car at a fraction along it, facing the way it goes.
-        • The whole track turns and tilts; the path, and the cars on it, move with its node.
+        • The whole track turns and tilts. The path and the cars on it move with the node of the track.
         • The ball runs an Action.follow along a curve given in code.
         """,
         "Animation Blending": """
         • Animation clips mix with weights, for example walk into run.
-        • The controller blends a bounce and a sway; the mixer applies the result.
+        • The controller blends a bounce and a sway. The mixer applies the result.
         """,
         "Deformation": """
         • Morph targets blend shapes with weights: the blob bumps and squashes.
@@ -472,19 +472,19 @@ public final class KeynoteDemo: DemoScene {
         • An add-on: import SceneSprocketsTerrain and add TerrainRenderer.
         • The Golden Gate from USGS elevation data, 16 km square, tessellated on the GPU every frame.
         • A concurrent binary tree splits triangles near the camera and merges them far away.
-        • Lit by the scene's directional light; heights are exaggerated here.
+        • The directional light of the scene lights it. The heights are exaggerated here.
         """,
         "Signed Distance Fields": """
         • An add-on: import SceneSprocketsAddOns and add SignedDistanceRenderer.
         • Spheres in a smooth union merge as they move, raymarched on the GPU every frame.
         • SDF Shape shows the other operations: Carved (smooth subtraction), Lens (smooth intersection), and Chain
           (capsules in a smooth union).
-        • Lit like PBR (or Blinn-Phong) meshes; they write depth, and cast and receive shadows.
+        • They are lit like PBR (or Blinn-Phong) meshes. They write depth, and they cast and receive shadows.
         """,
         "Voxels": """
         • An add-on: import SceneSprocketsVoxels and add VoxelRenderer.
-        • A MagicaVoxel .vox file loads into a 3D texture; the GPU ray-marches the grid, no meshes.
-        • A .vox scene graph places every model; voxels are lit like PBR or Blinn-Phong meshes.
+        • A MagicaVoxel .vox file loads into a 3D texture. The GPU raymarches the grid. There are no meshes.
+        • The scene graph in the .vox file places every model. Voxels are lit like PBR or Blinn-Phong meshes.
         • Voxels write depth and cast shadows, on the floor and on themselves.
         • Model: "monu10" from MagicaVoxel's samples by @ephtracy, after Monument Valley.
         """,
@@ -497,7 +497,7 @@ public final class KeynoteDemo: DemoScene {
         "Physics": """
         • Rigid body physics: give a node a physics body and step the world.
         • Each die uses a convex hull collision shape. They land on real faces.
-        • Dice Style picks one of the PBR dice styles; Roll Dice in the toolbar throws again.
+        • Dice Style selects one of the PBR dice styles. Roll Dice in the toolbar throws the dice again.
         """,
         "More Physics": """
         • Joints: a chain of ball joints hangs from the world and swings.
@@ -531,13 +531,13 @@ public final class KeynoteDemo: DemoScene {
         """,
         "Gizmos": """
         • Transform gizmos move, rotate and scale nodes: the sphere moves, the box rotates, the cone scales.
-        • Click a shape to select it; the selection outline shows which one, and its gizmo is the one to drag.
+        • Click a shape to select it. The selection outline shows the selected shape, and you drag its gizmo.
         • Both come from SceneSprocketsGizmos and plug into SceneView.
         • Editor gizmos draw what has no geometry: a ground grid, axes, line icons for lights and the selection's bounds.
         """,
         "Debug Views": """
-        • One switch replaces every material with a debug view: normals, texture coordinates, UV checker, world position and more.
-        • Useful when a model looks wrong.
+        • The debugMode setting replaces every material with a debug view: normals, texture coordinates, UV checker, world position and more.
+        • Use it to find the cause when a model looks wrong.
         """,
         "Thank You": """
         • Thank you!

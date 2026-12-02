@@ -15634,12 +15634,13 @@ Rename the slide to "Instancing", remove the in-scene subtitle, and put its info
 ## 687: Keynote slide descriptions use AI-sounding phrasing
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:56:24Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:15:38Z
+closed: 2026-12-02T21:15:38Z
 +++
 
 Some slide descriptions read like AI-generated marketing copy, for example "a single modifier" / "with one view modifier" in KeynoteSummaries. The descriptions (KeynoteSummaries) and speaker notes should be plain, direct technical English.
@@ -15648,6 +15649,7 @@ Some slide descriptions read like AI-generated marketing copy, for example "a si
 Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplified Technical English).
 
 - `2026-12-02T20:56:26Z`: Related: #685 (more concrete details in the same descriptions).
+- `2026-12-02T21:15:38Z`: Slide descriptions rewritten in simple English (with #685); speaker notes cleaned of filler ('for free', 'one more argument', 'a single modifier'-style phrasing) and semicolons.
 
 ---
 
