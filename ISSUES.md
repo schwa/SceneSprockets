@@ -15656,18 +15656,21 @@ Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplif
 ## 688: Keynote Signed Distance Fields slide shows few shape types
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 created: 2026-12-02T20:56:42Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:21:15Z
+closed: 2026-12-02T21:21:15Z
 +++
 
 The Signed Distance Fields slide shows spheres (metaballs), a rounded box with a sphere cut out, a two-sphere lens and a capsule chain. It does not show the range of shapes and operations signed distance fields can make, so the slide looks plain.
 
 ## Proposed fix (per schwa)
 Show more shape types on the slide.
+
+- `2026-12-02T21:21:15Z`: Added Drilled Cube (CSG) and Molecule shapes, and the slide now cycles through all six shapes by default. New primitive types (torus, cylinder, etc.) would need SceneSprocketsAddOns changes; the add-on has only sphere, rounded box and capsule.
 
 ---
 

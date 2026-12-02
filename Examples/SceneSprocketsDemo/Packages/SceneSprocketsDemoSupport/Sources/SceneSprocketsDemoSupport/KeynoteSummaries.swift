@@ -44,7 +44,7 @@ extension KeynoteDemo {
         "Debug Views": "A debug view replaces every material with normals, texture coordinates, a UV checker, or world positions.",
         "Point Clouds": "Compute shaders draw the galaxy points, one nearest point per pixel. The points are depth-tested against the scene.",
         "Terrain": "The Golden Gate from USGS elevation data, 16 km square. The GPU tessellates the terrain again every frame.",
-        "Signed Distance Fields": "The GPU raymarches the shapes every frame. Metaballs, Carved, Lens, and Chain show smooth union, subtraction, and intersection.",
+        "Signed Distance Fields": "The GPU raymarches the shapes every frame. Spheres, boxes, and capsules combine with smooth union, subtraction, and intersection.",
         "Voxels": "A MagicaVoxel scene loads into a 3D texture. The GPU raymarches the voxels, which cast shadows.",
         "Toon": "Cel shading cuts the light into flat bands. The outlines are back faces pushed out a fixed number of pixels."
     ]

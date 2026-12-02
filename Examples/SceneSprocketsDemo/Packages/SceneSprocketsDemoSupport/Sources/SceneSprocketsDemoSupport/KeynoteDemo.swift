@@ -477,8 +477,10 @@ public final class KeynoteDemo: DemoScene {
         "Signed Distance Fields": """
         • An add-on: import SceneSprocketsAddOns and add SignedDistanceRenderer.
         • Spheres in a smooth union merge as they move, raymarched on the GPU every frame.
-        • SDF Shape shows the other operations: Carved (smooth subtraction), Lens (smooth intersection), and Chain
-          (capsules in a smooth union).
+        • The slide cycles through the shapes. Turn off Cycle SDF Shapes to select one with SDF Shape.
+        • Carved is a smooth subtraction, Lens is a smooth intersection, and Chain is capsules in a smooth union.
+        • Drilled Cube is constructive solid geometry: a box and sphere intersection with three capsules subtracted.
+        • Molecule is spheres and capsule bonds in one smooth union.
         • They are lit like PBR (or Blinn-Phong) meshes. They write depth, and they cast and receive shadows.
         """,
         "Voxels": """
@@ -657,7 +659,7 @@ public final class KeynoteDemo: DemoScene {
         case "More Physics":
             [.toggle("Physics Debug", default: false), .slider("Walk Speed", 0...4, default: 1.5)]
         case "Signed Distance Fields":
-            [.choice("SDF Shape", sdfShapes, default: 0), .slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
+            [.toggle("Cycle SDF Shapes", default: true), .choice("SDF Shape", sdfShapes, default: 0), .slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
         case "Voxels":
             [.choice("Voxel Lighting", lightingModels, default: 1)]
         case "Toon":
@@ -1880,7 +1882,7 @@ public final class KeynoteDemo: DemoScene {
     // Made once: the shape is replaced every frame.
     private let metaballMaterial = PBRSceneMaterial(baseColor: [0.3, 0.55, 0.95], metallic: 0.2, roughness: 0.25)
 
-    private static let sdfShapes = ["Metaballs", "Carved", "Lens", "Chain"]
+    private static let sdfShapes = ["Metaballs", "Carved", "Lens", "Chain", "Drilled Cube", "Molecule"]
 
     // The Signed Distance Fields slide's other shapes (#680): a smooth subtraction, a smooth intersection, and capsules
     // in a smooth union.
@@ -1891,6 +1893,29 @@ public final class KeynoteDemo: DemoScene {
             let box = SignedDistanceShape.roundedBox(size: [1.8, 1.8, 1.8], cornerRadius: 0.2, transform: center)
             let cutter = SignedDistanceShape.sphere(radius: 0.75, transform: .init(translation: [sin(t) * 1.1, 1.2 + cos(t * 0.7) * 0.4, 0.9]))
             return .smoothSubtraction(box, cutter, smoothing: smoothing * 0.3)
+        case "Drilled Cube":
+            // Constructive solid geometry (#688): a box rounded by a sphere, with three capsules drilled through it
+            // along its axes. It turns, so every hole shows.
+            let rotation = simd_quatf(angle: t * 0.6, axis: simd_normalize([0.3, 1, 0.2]))
+            let place = Transform3D(translation: [0, 1.2, 0], rotation: rotation)
+            let body = SignedDistanceShape.smoothIntersection(.roundedBox(size: [1.6, 1.6, 1.6], cornerRadius: 0.05, transform: place), .sphere(radius: 1.05, transform: place), smoothing: smoothing * 0.1)
+            let drills = [SIMD3<Float>(1, 0, 0), [0, 1, 0], [0, 0, 1]].map { axis -> SignedDistanceShape in
+                let direction = rotation.act(axis) * 1.2
+                return .capsule(start: [0, 1.2, 0] - direction, end: [0, 1.2, 0] + direction, radius: 0.32)
+            }
+            return .smoothSubtraction(body, .smoothUnion(drills, smoothing: 0), smoothing: smoothing * 0.1)
+        case "Molecule":
+            // Six atoms in a ring joined by bonds, with a seventh in the middle, turning and breathing.
+            let rotation = simd_quatf(angle: t * 0.5, axis: [0, 1, 0]) * simd_quatf(angle: 0.6, axis: [1, 0, 0])
+            let center = SIMD3<Float>(0, 1.3, 0)
+            let ring = (0..<6).map { index -> SIMD3<Float> in
+                let angle = Float(index) / 6 * 2 * .pi
+                return center + rotation.act([cos(angle), 0, sin(angle)] * (1 + 0.08 * sin(t * 2 + Float(index))))
+            }
+            let atoms = ring.map { SignedDistanceShape.sphere(radius: 0.26, transform: .init(translation: $0)) } + [.sphere(radius: 0.34, transform: .init(translation: center))]
+            let bonds = zip(ring, ring.dropFirst() + [ring[0]]).map { SignedDistanceShape.capsule(start: $0, end: $1, radius: 0.07) }
+                + ring.map { SignedDistanceShape.capsule(start: center, end: $0, radius: 0.06) }
+            return .smoothUnion(atoms + bonds, smoothing: smoothing * 0.15)
         case "Lens":
             // The spheres stay closer than their combined radius, so the lens never vanishes.
             let separation = 0.4 + 0.3 * sin(t)
@@ -1924,7 +1949,9 @@ public final class KeynoteDemo: DemoScene {
             )
             return .sphere(radius: radius + 0.1 * sin(phase * 3 + time), transform: .init(translation: position))
         }
-        let choice = Int((values["SDF Shape"] ?? 0).rounded())
+        // Cycle SDF Shapes shows each shape for a few seconds in turn (#688).
+        let cycles = (values["Cycle SDF Shapes"] ?? 1) != 0
+        let choice = cycles ? Int(time / 5) % Self.sdfShapes.count : Int((values["SDF Shape"] ?? 0).rounded())
         let shape = choice > 0 && choice < Self.sdfShapes.count ? Self.sdfShape(Self.sdfShapes[choice], time: time, smoothing: smoothing) : .smoothUnion(spheres, smoothing: smoothing)
         try? metaballs.setSignedDistanceShape(shape, surface: (values["Metaball Lighting"] ?? 0) == 0 ? .pbr(metaballMaterial) : .blinnPhong(.plastic([0.3, 0.55, 0.95], shininess: 48)), device: demoDevice)
     }

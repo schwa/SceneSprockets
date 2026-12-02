@@ -411,7 +411,7 @@ func keynoteSlideControlsFollowTheSlide() throws {
     #expect(keynote[flag: "Auto-roll"])
     keynote.show(slide: try #require(KeynoteDemo.titles.firstIndex(of: "Signed Distance Fields")))
     #expect(keynote.contextActions.isEmpty)
-    #expect(keynote.contextParameters.map(\.name) == ["SDF Shape", "Metaball Count", "Metaball Size", "Smoothing", "Metaball Lighting"])
+    #expect(keynote.contextParameters.map(\.name) == ["Cycle SDF Shapes", "SDF Shape", "Metaball Count", "Metaball Size", "Smoothing", "Metaball Lighting"])
     keynote.show(slide: try #require(KeynoteDemo.titles.firstIndex(of: "Voxels")))
     #expect(keynote.contextParameters.map(\.name) == ["Voxel Lighting"])
     keynote.show(slide: 0)

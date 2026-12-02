@@ -55,7 +55,10 @@ struct GoldenImageTests {
         // #679: spot light shadows, tinted blue, on the Shadows slide.
         Case(name: "keynote-shadows-spot", demo: "keynote", values: ["Shadow Light": 1, "Blue Shadows": 1, "Shadow Spin": 0], frames: 30, slide: "Shadows"),
         // #680: a box carved by a sphere on the Signed Distance Fields slide.
-        Case(name: "keynote-sdf-carved", demo: "keynote", values: ["SDF Shape": 1], frames: 30, slide: "Signed Distance Fields"),
+        Case(name: "keynote-sdf-carved", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 1], frames: 30, slide: "Signed Distance Fields"),
+        // #688: constructive solid geometry and a molecule from the same primitives.
+        Case(name: "keynote-sdf-drilled-cube", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 4], frames: 30, slide: "Signed Distance Fields"),
+        Case(name: "keynote-sdf-molecule", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 5], frames: 30, slide: "Signed Distance Fields"),
         // #678: a red light that lights only group B.
         Case(name: "keynote-category-masks", demo: "keynote", frames: 30, slide: "Category Masks"),
         // #649: neon shapes through the HDR path and bloom.
