@@ -15638,6 +15638,23 @@ Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplif
 
 ---
 
+## 688: Keynote Signed Distance Fields slide shows few shape types
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo,effort:m
+created: 2026-12-02T20:56:42Z
++++
+
+The Signed Distance Fields slide shows spheres (metaballs), a rounded box with a sphere cut out, a two-sphere lens and a capsule chain. It does not show the range of shapes and operations signed distance fields can make, so the slide looks plain.
+
+## Proposed fix (per schwa)
+Show more shape types on the slide.
+
+---
+
 ## Milestone M1: Correctness
 
 +++
