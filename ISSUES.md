@@ -15455,15 +15455,18 @@ Use a slight gradient instead of pure black.
 ## 678: Keynote has no slide on category masks
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
-updated: 2026-12-02T17:29:17Z
+updated: 2026-12-02T17:44:55Z
+closed: 2026-12-02T17:44:55Z
 +++
 
 The SceneKit Features demo shows node category masks (which cameras draw a node, which lights light it). The keynote uses category masks internally to keep each slide's lights on that slide, but no slide presents the feature.
+
+- `2026-12-02T17:44:55Z`: Added a Category Masks slide: a red light that lights only group B, and a toggle that hides group B from the camera.
 
 ---
 

@@ -52,6 +52,8 @@ struct GoldenImageTests {
         Case(name: "keynote-stochastic", demo: "keynote", values: ["Card Spin": 0], frames: 30, slide: "Stochastic Transparency"),
         // #648: a long street of posts under a cascaded sun.
         Case(name: "keynote-shadow-settings", demo: "keynote", frames: 30, slide: "Shadow Settings"),
+        // #678: a red light that lights only group B.
+        Case(name: "keynote-category-masks", demo: "keynote", frames: 30, slide: "Category Masks"),
         // #649: neon shapes through the HDR path and bloom.
         Case(name: "keynote-bloom", demo: "keynote", values: ["Neon Spin": 0], frames: 30, slide: "Bloom")
     ]

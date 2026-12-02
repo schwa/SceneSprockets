@@ -6,6 +6,7 @@ extension KeynoteDemo {
         "Shapes": "Built-in shapes cover boxes, spheres, tori, teapots, and 3D text.",
         "Materials": "Blinn-Phong and PBR materials, with textures, metals, and parallax mapping.",
         "Lights": "Point, spot, directional, and ambient lights are nodes like any other.",
+        "Category Masks": "Category masks choose which lights light a node and which cameras draw it.",
         "Many Lights": "Light clustering keeps scenes with many point lights fast.",
         "Shadows": "Turn on shadows with one view modifier, and directional lights cast them.",
         "Shadow Settings": "Cascades and resolution let each light trade shadow quality for speed.",

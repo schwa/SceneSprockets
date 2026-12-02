@@ -32,7 +32,7 @@ public final class KeynoteDemo: DemoScene {
     // Basics first, then looks, animation and particles together, then the nerdier features, and UI, picking and
     // debugging, then add-ons (#310). Slides are built by title, so reordering only means editing this list.
     public static let titles = [
-        "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "Lights", "Many Lights",
+        "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "Lights", "Category Masks", "Many Lights",
         "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
         "Actions", "Implicit Animation", "Constraints", "Paths", "Animation Blending", "Deformation",
         "Particles", "Mesh Emitters",
@@ -51,6 +51,10 @@ public final class KeynoteDemo: DemoScene {
     // The slides are framed for a 16:9 view at this vertical field of view.
     private static let fieldOfView: Float = 40
     private var appliedFieldOfView: Float = 40
+    private var appliedCameraCategoryBitMask: UInt = .max
+    // The Category Masks slide's second category (#678). Slide light isolation uses one low bit per slide, so this
+    // high bit stays free; isolateLights keeps it.
+    private static let groupBCategory: UInt = 1 << UInt(UInt.bitWidth - 1)
 
     // Per-slide state: each is used only while its slide is showing.
     private let shadowRenderer = Shadows(intensity: 0.75, softness: 2)
@@ -175,6 +179,7 @@ public final class KeynoteDemo: DemoScene {
     private var crateGrid: SceneGraph.Node?
     // The Lights slide's ambient light node (#616).
     private var ambientLight: SceneGraph.Node?
+    private var categoryRedLight: SceneGraph.Node?
     // Explicit instancing on the Performance slide (#614): one instancedMesh node per material, with the indices of
     // its crates in `crates`.
     private var instancedCrateGroups: [(node: SceneGraph.Node, mesh: MetalMesh, material: any SceneMaterial, crateIndices: [Int])] = []
@@ -324,6 +329,14 @@ public final class KeynoteDemo: DemoScene {
         • These three colored point lights orbit because their parent node spins.
         • Range limits how far each light reaches.
         • An ambient light node adds even light everywhere, so the sides away from the lights are not black.
+        """,
+        "Category Masks": """
+        • Category masks are bit masks on nodes, lights and cameras, as in SceneKit.
+        • A light lights only nodes whose categoryBitMask shares a bit with its lightCategoryBitMask: the red light
+          reaches only the right-hand group.
+        • A camera draws only nodes that share a bit with its categoryBitMask: turn off Camera Draws Group B to hide
+          them.
+        • The keynote itself uses them so each slide's lights reach only that slide.
         """,
         "Many Lights": """
         • Hundreds of short-range point lights, with no special setup.
@@ -561,6 +574,8 @@ public final class KeynoteDemo: DemoScene {
                 .toggle("Red Light", default: true), .toggle("Green Light", default: true), .toggle("Blue Light", default: true),
                 .slider("Ambient Light", 0...1, default: 0.15)
             ]
+        case "Category Masks":
+            [.toggle("Red Light Group B Only", default: true), .toggle("Camera Draws Group B", default: true)]
         case "Shadows":
             [.toggle("Cast Shadows", default: true), .slider("Sun Angle", -90...90, default: 0), .slider("Shadow Spin", 0...3, default: 1)]
         case "Fog":
@@ -688,11 +703,14 @@ public final class KeynoteDemo: DemoScene {
         let designAspect: Float = 16 / 9
         let halfHeight = tan(Self.fieldOfView * .pi / 360)
         let fitted = viewAspectRatio < designAspect ? atan(halfHeight * designAspect / viewAspectRatio) * 360 / .pi : Self.fieldOfView
-        guard abs(fitted - appliedFieldOfView) > 0.01 else {
+        // Only the Category Masks slide hides a category from the camera.
+        let mask = currentTitle == "Category Masks" && !self[flag: "Camera Draws Group B"] ? ~Self.groupBCategory : .max
+        guard abs(fitted - appliedFieldOfView) > 0.01 || mask != appliedCameraCategoryBitMask else {
             return
         }
         appliedFieldOfView = fitted
-        cameraNode.content = .camera(.perspective(fieldOfView: .degrees(fitted), zClip: 0.01 ... 100))
+        appliedCameraCategoryBitMask = mask
+        cameraNode.content = .camera(.perspective(fieldOfView: .degrees(fitted), zClip: 0.01 ... 100, categoryBitMask: mask))
     }
 
     // Each code sample sits under its slide: as the camera flies, its offset follows the slide's position on screen,
@@ -901,11 +919,16 @@ public final class KeynoteDemo: DemoScene {
 
     // Both slides show during a transition, so each slide's lights light only that slide (#308). Runs again on
     // transitions because some slides add nodes later.
+    private static func slideCategory(_ index: Int) -> UInt {
+        1 << UInt(index % (UInt.bitWidth - 1))
+    }
+
     private static func isolateLights(of slide: SceneGraph.Node, index: Int) {
-        let bit: UInt = 1 << UInt(index % UInt.bitWidth)
+        let bit = slideCategory(index)
         func tag(_ node: SceneGraph.Node) {
-            node.categoryBitMask = bit
-            if case .light = node.content {
+            // Keeps the Category Masks slide's group B bit, and its red light's group B only mask.
+            node.categoryBitMask = bit | (node.categoryBitMask & groupBCategory)
+            if case .light = node.content, node.lightCategoryBitMask != groupBCategory {
                 node.lightCategoryBitMask = bit
             }
             node.children.forEach(tag)
@@ -1047,6 +1070,10 @@ public final class KeynoteDemo: DemoScene {
             if changed("Ambient Light"), let ambientLight, case var .light(light) = ambientLight.content {
                 light.intensity = self[value: "Ambient Light"]
                 ambientLight.content = .light(light)
+            }
+        case "Category Masks":
+            if changed("Red Light Group B Only"), let categoryRedLight {
+                categoryRedLight.lightCategoryBitMask = self[flag: "Red Light Group B Only"] ? Self.groupBCategory : Self.slideCategory(current)
             }
         case "Shadows":
             if changed("Sun Angle"), let shadowSun {
@@ -1287,6 +1314,15 @@ public final class KeynoteDemo: DemoScene {
             light.range = 14
             pivot.addChild(SceneGraph.Node(content: .light(light)))
             slide.addChild(SceneGraph.Node(content: .light(Light(type: .ambient, intensity: 0.15))))
+            """, to: slide)
+        case "Category Masks":
+            addTitle(title, y: 4, to: slide)
+            categoryMasksSlide(slide)
+            addCode("""
+            let groupB: UInt = 1 << 1
+            node.categoryBitMask = groupB
+            redLightNode.lightCategoryBitMask = groupB   // lights only group B
+            camera.categoryBitMask = ~groupB             // draws everything but group B
             """, to: slide)
         case "Actions":
             addTitle(title, y: 4, to: slide)
@@ -1996,6 +2032,27 @@ public final class KeynoteDemo: DemoScene {
             return nil
         }
         return (colorTexture, heightTexture)
+    }
+
+    // Two groups of shapes. A white light lights both; a red light lights only group B, by its category mask (#678).
+    private func categoryMasksSlide(_ slide: SceneGraph.Node) {
+        slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 10, height: 0.1, length: 5), material: BlinnPhongSceneMaterial.plastic([0.6, 0.6, 0.65], shininess: 16), transform: .init(translation: [0, -0.05, 0])))
+        let shapes: [SceneGraph.Shape] = [.sphere(radius: 0.5), .box(width: 0.9, height: 0.9, length: 0.9), .cone(bottomRadius: 0.5, height: 1)]
+        for (groupIndex, x) in [Float(-2.4), 2.4].enumerated() {
+            addTitle(groupIndex == 0 ? "Group A" : "Group B", size: 0.35, y: 2.3, to: slide).transform.translation.x = x
+            for (index, shape) in shapes.enumerated() {
+                let node = slide.addChild(SceneGraph.Node(label: groupIndex == 0 ? "Group A" : "Group B", shape: shape, material: BlinnPhongSceneMaterial.plastic([0.85, 0.85, 0.85], shininess: 48), transform: .init(translation: [x + Float(index - 1) * 1.2, 0.5, 0])))
+                if groupIndex == 1 {
+                    node.categoryBitMask = Self.groupBCategory
+                }
+            }
+        }
+        addLight(to: slide, at: [0, 4, 4], intensity: 18, castsShadow: false)
+        var red = Light(type: .point, color: [1, 0.15, 0.1], intensity: 40)
+        red.range = 14
+        let redNode = slide.addChild(SceneGraph.Node(label: "Red Light", transform: .init(translation: [0, 2.5, 2]), content: .light(red)))
+        redNode.lightCategoryBitMask = Self.groupBCategory
+        categoryRedLight = redNode
     }
 
     private func lightsSlide(_ slide: SceneGraph.Node) {
