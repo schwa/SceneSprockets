@@ -160,6 +160,24 @@ func gizmosSlideShowsEditorGizmos() throws {
     #expect(keynote.editorGizmos.isEmpty)
 }
 
+// #684: the editor gizmos draw every light's icon, so they show only once the camera has arrived at the Gizmos slide,
+// and go as soon as it leaves.
+@Test
+@MainActor
+func gizmosSlideEditorGizmosWaitForTheTransition() throws {
+    let index = try #require(KeynoteDemo.titles.firstIndex(of: "Gizmos"))
+    let keynote = KeynoteDemo()
+    keynote.show(slide: index - 1)
+    let next = try #require(keynote.actions.first { $0.name == "Next" })
+    next.perform()
+    keynote.sceneGraph.advanceActions(by: 1)
+    #expect(keynote.editorGizmos.isEmpty, "still flying in")
+    keynote.sceneGraph.advanceActions(by: 0.3)
+    #expect(!keynote.editorGizmos.isEmpty, "arrived")
+    next.perform()
+    #expect(keynote.editorGizmos.isEmpty, "leaving")
+}
+
 // #616: the Lights slide has an ambient light node that the Ambient Light slider sets.
 @Test
 @MainActor

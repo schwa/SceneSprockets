@@ -870,7 +870,6 @@ public final class KeynoteDemo: DemoScene {
         // The Gizmos slide selects one of its shapes; other slides show no selection.
         showsSelectionOutline = currentTitle == "Gizmos"
         selectGizmoObject(gizmoTarget)
-        applyEditorGizmos()
         // The Subsurface slide dims the environment, so its one side light shows the soft shadow edge (#646).
         sceneGraph.environment.intensity = currentTitle == "Subsurface" ? 0.15 : 1
         // A debug view replaces every material in the view, so it is on only for its slide.
@@ -987,6 +986,11 @@ public final class KeynoteDemo: DemoScene {
         // Scene-wide settings (shadows, fog, post-processing) change once the old slide has faded out (#308).
         let settings = SceneGraph.Action.run { [weak self] _ in self?.applySceneSettings() }
         sceneGraph.root.run(.sequence([.wait(duration: delay + 0.8), settings]), forKey: "settings")
+        // The editor gizmos draw every light's icon, also the other slides' (#684): off as the camera leaves, on once it
+        // has arrived.
+        editorGizmos = []
+        let gizmos = SceneGraph.Action.run { [weak self] _ in self?.applyEditorGizmos() }
+        cameraNode.run(.sequence([.wait(duration: delay + 1.2), gizmos]), forKey: "editorGizmos")
         publishNotes()
         hierarchyDidChange()
     }
@@ -1009,6 +1013,8 @@ public final class KeynoteDemo: DemoScene {
         updateFog(deltaTime: 0)
         resetCurrentSlide(visibleAfter: 0)
         applySceneSettings()
+        cameraNode.removeAction(forKey: "editorGizmos")
+        applyEditorGizmos()
         publishNotes()
     }
 

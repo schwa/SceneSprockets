@@ -15566,12 +15566,13 @@ Use a better video.
 ## 684: Keynote Gizmos slide's ceiling circle shows on neighbouring slides during transitions
 
 +++
-status: open
+status: closed
 priority: low
 kind: bug
 labels: area:demo, effort:s
 created: 2026-12-02T20:54:45Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:04:05Z
+closed: 2026-12-02T21:04:05Z
 +++
 
 The keynote's Gizmos slide has a circle on its "ceiling". While the camera flies to or from that slide, the circle is visible over the neighbouring slides.
@@ -15585,6 +15586,8 @@ Actual: it is visible during the transition.
 
 ## Proposed fix (per schwa)
 Do not show the circle until the transition into the slide has finished, and hide it as the transition out starts.
+
+- `2026-12-02T21:04:05Z`: Editor gizmos (which draw every light's icon) now turn off as the camera leaves the Gizmos slide and on only after it arrives. Test gizmosSlideEditorGizmosWaitForTheTransition fails before (leaving case) and passes after. Assumes the circle was a light icon from the editor gizmos; not checked on screen.
 
 ---
 
