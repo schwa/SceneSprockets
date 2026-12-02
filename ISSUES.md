@@ -15677,12 +15677,13 @@ Show more shape types on the slide.
 ## 689: Keynote lighting changes a lot from slide to slide
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 created: 2026-12-02T20:57:26Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:27:07Z
+closed: 2026-12-02T21:27:07Z
 +++
 
 Each keynote slide sets up its own lights, so brightness, color and direction change noticeably as the deck moves between slides, including between slides that do not need different lighting. The deck looks less consistent than it should.
@@ -15691,6 +15692,8 @@ Some slides need their own lighting (for example Lights, Many Lights, Shadows, F
 
 ## Proposed fix (per schwa)
 Unify the lighting across slides as much as possible, and keep slide-specific lighting only where the slide's subject needs it.
+
+- `2026-12-02T21:27:07Z`: 23 slides now share addStandardLighting (white key + cool fill). Slides about lighting keep their own: Scene Graph, Lights, Category Masks, Many Lights, Shadows, Shadow Settings, Fog, Bloom, Subsurface, Mirrors, Stochastic Transparency, Decals, Terrain, Voxels, Toon, SDF, Particles, Mesh Emitters, PBR Extensions, glTF, Instancing, Thank You.
 
 ---
 

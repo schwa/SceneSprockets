@@ -1307,7 +1307,7 @@ public final class KeynoteDemo: DemoScene {
                 title.transform.scale.z = Self.flatDepth
                 return title
             }
-            addLight(to: slide, at: [3, 5, 5], color: [1, 0.95, 0.9], intensity: 60)
+            addStandardLighting(to: slide)
         case "Scene Graph":
             addTitle(title, y: 4, to: slide)
             sceneGraphSlide(slide)
@@ -1544,8 +1544,7 @@ public final class KeynoteDemo: DemoScene {
             grid.addChild(SceneGraph.Node(content: .instancedMesh(box, material: crate, transforms: matrices)))
             """, to: slide)
         case "SwiftECS World":
-            addLight(to: slide, at: [2, 6, 5], intensity: 70)
-            addLight(to: slide, at: [-4, 3, -2], color: [0.6, 0.7, 1], intensity: 30)
+            addStandardLighting(to: slide)
             boids = KeynoteBoids(sceneGraph: sceneGraph, parent: slide)
             addCode("""
             sceneGraph.world[boid.id]?.set(Velocity(value: v))
@@ -1963,6 +1962,14 @@ public final class KeynoteDemo: DemoScene {
 
     // Lights reach only their own slide.
     @discardableResult
+    // The lighting that most slides share, so the deck looks the same from slide to slide (#689): a white key light
+    // above and in front, and a dim cool fill from the left. Slides whose subject is lighting set up their own.
+    private func addStandardLighting(to slide: SceneGraph.Node) {
+        addLight(to: slide, at: [2, 6, 6], intensity: 70)
+        addLight(to: slide, at: [-5, 3, 4], color: [0.6, 0.7, 1], intensity: 20, castsShadow: false)
+    }
+
+    @discardableResult
     private func addLight(to parent: SceneGraph.Node, at position: SIMD3<Float>, color: SIMD3<Float> = [1, 1, 1], intensity: Float, castsShadow: Bool = true) -> SceneGraph.Node {
         var light = Light(type: .point, color: color, intensity: intensity, castsShadow: castsShadow)
         light.range = 14
@@ -2008,7 +2015,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func shapesSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [3, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         let shapes: [(SceneGraph.Shape, SIMD3<Float>)] = [
             (.box(width: 1, height: 1, length: 1), [1, 0.4, 0.3]),
             (.sphere(radius: 0.6), [1, 0.8, 0.3]),
@@ -2026,8 +2033,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func materialsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 5, 6], intensity: 80)
-        addLight(to: slide, at: [-6, 2, 4], color: [0.6, 0.7, 1], intensity: 30)
+        addStandardLighting(to: slide)
         // Top row Blinn-Phong, getting shinier; middle row PBR metals, then PBR plastics, both from rough to smooth.
         let shapes: [SceneGraph.Shape] = [
             .sphere(radius: 0.55), .torus(ringRadius: 0.42, pipeRadius: 0.17), .box(width: 0.8, height: 0.8, length: 0.8),
@@ -2158,7 +2164,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func actionsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         hopCubes = (0..<4).map { _ in
             slide.addChild(SceneGraph.Node(shape: .box(width: 0.8, height: 0.8, length: 0.8), material: BlinnPhongSceneMaterial.plastic([0.4, 0.7, 1], shininess: 32)))
         }
@@ -2180,7 +2186,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func constraintsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         let pivot = slide.addChild(SceneGraph.Node(label: "Ball Orbit", transform: .init(translation: [0, 1.5, 0])))
         pivot.run(.repeatForever(.rotate(by: .pi * 2, around: [0, 1, 0], duration: 6)))
         let ball = pivot.addChild(SceneGraph.Node(shape: .sphere(radius: 0.35), material: BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([1, 0.85, 0.2])), transform: .init(translation: [3, 0, 0])))
@@ -2195,7 +2201,7 @@ public final class KeynoteDemo: DemoScene {
 
     // A closed track with cars kept on it by followPath constraints, and a ball on an Action.follow arc (#612).
     private func pathsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         // Tilted toward the camera so the loop reads as a loop; the inner node turns it about its own up axis.
         let tilt = slide.addChild(SceneGraph.Node(label: "Track Tilt", transform: .init(translation: [0, 1.4, 0], rotation: simd_quatf(angle: 0.5, axis: [1, 0, 0]))))
         let track = tilt.addChild(SceneGraph.Node(label: "Track"))
@@ -2241,7 +2247,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func fadesSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         // Each sphere fades out and back in, a little after the one before it. Blinn-Phong and PBR both fade.
         for index in 0..<6 {
             let material: any SceneMaterial = index.isMultiple(of: 2)
@@ -2294,7 +2300,7 @@ public final class KeynoteDemo: DemoScene {
 
     // PBR glass in front of turning Blinn-Phong and PBR shapes, which show through it refracted (#123, #129).
     private func glassSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 5, 6], intensity: 80)
+        addStandardLighting(to: slide)
         // A checkered Blinn-Phong wall, so the glass always has something to bend.
         let light = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([0.55, 0.57, 0.62]))
         let dark = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([0.12, 0.13, 0.16]))
@@ -2784,7 +2790,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func implicitAnimationSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         let colors: [SIMD3<Float>] = [[1, 0.4, 0.3], [1, 0.8, 0.3], [0.4, 0.9, 0.4], [0.3, 0.8, 1], [0.6, 0.5, 1], [1, 0.5, 0.8]]
         shuffleCubes = colors.enumerated().map { index, color in
             slide.addChild(SceneGraph.Node(shape: .box(width: 0.8, height: 0.8, length: 0.8), material: BlinnPhongSceneMaterial.plastic(color, shininess: 32), transform: .init(translation: [Float(index) * 1.4 - 3.5, 1.2, 0])))
@@ -2803,7 +2809,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func animationBlendingSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [3, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 8, height: 0.1, length: 4), material: BlinnPhongSceneMaterial.plastic([0.6, 0.6, 0.65], shininess: 8), transform: .init(translation: [0, -0.05, 0])))
         let body = slide.addChild(SceneGraph.Node(label: "Body", shape: .box(width: 1, height: 1, length: 1), material: BlinnPhongSceneMaterial.plastic([0.9, 0.5, 0.2]), transform: .init(translation: [0, 0.5, 0])))
         let head = body.addChild(SceneGraph.Node(label: "Head", shape: .sphere(radius: 0.35), material: BlinnPhongSceneMaterial.plastic([0.95, 0.85, 0.7]), transform: .init(translation: [0, 0.9, 0])))
@@ -2891,8 +2897,7 @@ public final class KeynoteDemo: DemoScene {
     // The materials of a MaterialX file, one per shader kind (#618, #622), above a row of the MaterialX repository's
     // textured and procedural examples.
     private func materialXSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 5, 6], intensity: 80)
-        addLight(to: slide, at: [-6, 2, 4], color: [0.6, 0.7, 1], intensity: 30)
+        addStandardLighting(to: slide)
         // Gold, car paint, jade, in the file's order.
         if let url = Self.materialXURL, let document = try? MaterialXDocument(url: url, device: demoDevice) {
             addMaterialXRow(document.materials.map(\.material), names: document.materials.map(\.name), to: slide, y: 2.6, spacing: 2.4)
@@ -2928,7 +2933,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func hitTestingSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         let shapes: [(SceneGraph.Shape, SIMD3<Float>)] = [
             (.box(width: 1, height: 1, length: 1), [1, 0.4, 0.3]),
             (.sphere(radius: 0.6), [1, 0.8, 0.3]),
@@ -2946,7 +2951,7 @@ public final class KeynoteDemo: DemoScene {
     private static let trayTilt = simd_quatf(angle: 0.5, axis: [1, 0, 0])
 
     private func physicsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [3, 6, 6], intensity: 80)
+        addStandardLighting(to: slide)
         let tray = slide.addChild(SceneGraph.Node(label: "Dice Tray", transform: .init(translation: [0, 0.8, 0], rotation: Self.trayTilt)))
         Dice.buildTray(in: tray)
         physicsDice = tray.addChild(SceneGraph.Node(label: "Dice"))
@@ -3048,8 +3053,7 @@ public final class KeynoteDemo: DemoScene {
     // A chain on ball joints, crates floating in a tank under a trigger ring, and a character walking over a step that
     // flashes when a ball hits it (#610). Left to right: joints, buoyancy and triggers, contacts and the character.
     private func morePhysicsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 80)
-        addLight(to: slide, at: [-6, 3, 4], color: [0.6, 0.7, 1], intensity: 25)
+        addStandardLighting(to: slide)
         let origin = slide.transform.translation
         let stone = BlinnPhongSceneMaterial.plastic([0.35, 0.36, 0.4], shininess: 8)
         func addStatic(_ label: String, size: SIMD3<Float>, at position: SIMD3<Float>, material: any SceneMaterial = stone) -> SceneGraph.Node {
@@ -3223,7 +3227,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func customShadersSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         let materials: [any SceneMaterial] = [
             ShaderMaterial.normals(),
             ShaderMaterial.rim(color: [0.3, 0.8, 1]),
@@ -3241,7 +3245,7 @@ public final class KeynoteDemo: DemoScene {
 
     // A screen and a spinning cube, both showing the same video as emission.
     private func videoTexturesSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 40)
+        addStandardLighting(to: slide)
         guard let url = Bundle.module.url(forResource: "AppleEventVideo", withExtension: "mp4", subdirectory: "DemoAssets") else {
             return
         }
@@ -3343,8 +3347,7 @@ public final class KeynoteDemo: DemoScene {
     // normal: each face has its own vertices, so moving along normals would tear the faces apart (#70).
     // Faceted spheres switch to coarser meshes 15 and 22 units from the camera.
     private func levelOfDetailSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [2, 6, 5], intensity: 60)
-        addLight(to: slide, at: [-4, 2, 2], color: [0.6, 0.7, 1], intensity: 20)
+        addStandardLighting(to: slide)
         // The spheres travel back to z = -14; light their camera-facing sides there too.
         addLight(to: slide, at: [0, 3, -3], intensity: 120)
         func sphere(_ subdivisions: Int) -> MetalMesh {
@@ -3360,8 +3363,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func deformationSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [2, 6, 5], intensity: 50)
-        addLight(to: slide, at: [-3, 1, 3], color: [0.5, 0.6, 1], intensity: 15)
+        addStandardLighting(to: slide)
         let mesh = MetalMesh(mesh: .icoSphere(subdivisions: 4), device: demoDevice)
         let positions = mesh.float3Attribute(.position)
         let normals = mesh.float3Attribute(.normal)
@@ -3455,7 +3457,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func postProcessingSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [3, 6, 6], intensity: 80)
+        addStandardLighting(to: slide)
         slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 12, height: 0.1, length: 6), material: BlinnPhongSceneMaterial.plastic([0.8, 0.8, 0.82], shininess: 8), transform: .init(translation: [0, -0.05, 0])))
         let colors: [SIMD3<Float>] = [[1, 0.35, 0.3], [1, 0.8, 0.3], [0.4, 0.85, 0.45], [0.3, 0.6, 1], [0.75, 0.45, 1]]
         for (index, color) in colors.enumerated() {
@@ -3479,7 +3481,7 @@ public final class KeynoteDemo: DemoScene {
     // Three shapes, each with its own transform gizmo: move the sphere, rotate the box, scale the cone. Clicking a shape
     // selects it, outlines it and makes its gizmo the one to drag.
     private func gizmosSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [2, 6, 5], intensity: 60)
+        addStandardLighting(to: slide)
         // A spot light, so the editor gizmos show a cone icon as well as the point light's.
         slide.addChild(SceneGraph.Node(label: "Spot", transform: Transform3D(position: [-4.5, 3, 1.5], lookingAt: [-3.2, 0.9, 0]), content: .light(.spot(color: [1, 0.9, 0.7], intensity: 15, range: 10))))
         let shapes: [(String, SceneGraph.Shape, SIMD3<Float>, TransformGizmo.Mode, Transform3D)] = [
@@ -3495,7 +3497,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func debugViewsSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [2, 6, 5], intensity: 60)
+        addStandardLighting(to: slide)
         let shapes: [(SceneGraph.Shape, SIMD3<Float>)] = [
             (.sphere(radius: 0.7), [0.9, 0.4, 0.3]),
             (.torus(ringRadius: 0.6, pipeRadius: 0.22), [0.4, 0.75, 0.45]),
@@ -3594,7 +3596,7 @@ public final class KeynoteDemo: DemoScene {
     }
 
     private func sceneViewSlide(_ slide: SceneGraph.Node) {
-        addLight(to: slide, at: [0, 6, 6], intensity: 70)
+        addStandardLighting(to: slide)
         // A small window frame around a turntable: SceneView is the window the whole keynote runs in.
         let frame = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([0.35, 0.38, 0.45]))
         let window = slide.addChild(SceneGraph.Node(label: "Window", transform: .init(translation: [0, 1.4, -0.5])))
