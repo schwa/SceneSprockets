@@ -15606,7 +15606,7 @@ The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave o
 status: new
 priority: low
 kind: enhancement
-labels: area:demo,effort:s
+labels: area:demo, effort:s
 created: 2026-12-02T20:55:49Z
 +++
 
@@ -15614,6 +15614,24 @@ The keynote's Performance slide shows instancing ("464 crates, 3 draw calls"), b
 
 ## Proposed fix (per schwa)
 Rename the slide to "Instancing", remove the in-scene subtitle, and put its information in the slide's description.
+
+---
+
+## 687: Keynote slide descriptions use AI-sounding phrasing
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo, effort:s, 
+created: 2026-12-02T20:56:24Z
+updated: 2026-12-02T20:56:24Z
++++
+
+Some slide descriptions read like AI-generated marketing copy, for example "a single modifier" / "with one view modifier" in KeynoteSummaries. The descriptions (KeynoteSummaries) and speaker notes should be plain, direct technical English.
+
+## Proposed fix (per schwa)
+Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplified Technical English).
 
 ---
 
