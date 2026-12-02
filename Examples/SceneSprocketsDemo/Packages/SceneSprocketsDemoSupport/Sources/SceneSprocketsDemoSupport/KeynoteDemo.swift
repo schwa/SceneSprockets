@@ -2062,7 +2062,7 @@ public final class KeynoteDemo: DemoScene {
         slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 10, height: 0.1, length: 5), material: BlinnPhongSceneMaterial.plastic([0.6, 0.6, 0.65], shininess: 16), transform: .init(translation: [0, -0.05, 0])))
         let shapes: [SceneGraph.Shape] = [.sphere(radius: 0.5), .box(width: 0.9, height: 0.9, length: 0.9), .cone(bottomRadius: 0.5, height: 1)]
         for (groupIndex, x) in [Float(-2.4), 2.4].enumerated() {
-            addTitle(groupIndex == 0 ? "Group A" : "Group B", size: 0.35, y: 2.3, to: slide).transform.translation.x = x
+            addTitle(groupIndex == 0 ? "Lit by White" : "Lit by White + Red", size: 0.35, y: 2.3, to: slide).transform.translation.x = x
             for (index, shape) in shapes.enumerated() {
                 let node = slide.addChild(SceneGraph.Node(label: groupIndex == 0 ? "Group A" : "Group B", shape: shape, material: BlinnPhongSceneMaterial.plastic([0.85, 0.85, 0.85], shininess: 48), transform: .init(translation: [x + Float(index - 1) * 1.2, 0.5, 0])))
                 if groupIndex == 1 {
