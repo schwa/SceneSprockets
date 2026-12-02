@@ -2,6 +2,7 @@ import GeometryLite3D
 import SceneSprockets
 import SceneSprocketsBlinnPhong
 import SceneSprocketsPBR
+@testable import SceneSprocketsDemoSupport
 import simd
 
 // Hundreds of short-range colored point lights drifting over a floor of pillars (#519). From 16 lights on, lights are

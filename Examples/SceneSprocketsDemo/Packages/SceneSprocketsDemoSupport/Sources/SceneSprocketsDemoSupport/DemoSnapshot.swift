@@ -60,6 +60,12 @@ public enum DemoSnapshot {
         guard let demo = DemoCatalog.demos.first(where: { $0.id == demoID }) else {
             throw Failure.unknownDemo(demoID)
         }
+        return try render(demo: demo, width: width, height: height, frames: frames, values: values, configure: configure)
+    }
+
+    // As render(demoID:), for a demo the app does not list, such as a test scene.
+    @MainActor
+    public static func render(demo: Demo, width: Int = 1_280, height: Int = 800, frames: Int = 60, values: [String: Float] = [:], configure: (DemoScene) -> Void = { _ in }) throws -> CGImage {
         let scene = demo.make()
         scene.values.merge(values) { $1 }
         configure(scene)
@@ -209,6 +215,12 @@ public enum DemoSnapshot {
         guard let demo = DemoCatalog.demos.first(where: { $0.id == demoID }) else {
             throw Failure.unknownDemo(demoID)
         }
+        return try save(demo: demo, to: url, frames: frames, values: values, configure: configure)
+    }
+
+    // As save(demoID:), for a demo the app does not list, such as a test scene.
+    @MainActor
+    public static func save(demo: Demo, to url: URL, frames: Int = 60, values: [String: Float] = [:], configure: (DemoScene) -> Void = { _ in }) throws -> [String] {
         let scene = demo.make()
         scene.values.merge(values) { $1 }
         configure(scene)

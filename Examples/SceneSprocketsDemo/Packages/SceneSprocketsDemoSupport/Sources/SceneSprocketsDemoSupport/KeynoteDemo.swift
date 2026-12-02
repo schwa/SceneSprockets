@@ -658,7 +658,7 @@ public final class KeynoteDemo: DemoScene {
         case "More Physics":
             [.toggle("Physics Debug", default: false), .slider("Walk Speed", 0...4, default: 1.5)]
         case "Signed Distance Fields":
-            [.choice("SDF Shape", SDFDemo.scenes, default: 0), .slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
+            [.choice("SDF Shape", sdfShapes, default: 0), .slider("Metaball Count", 1...16, default: 7), .slider("Metaball Size", 0.15...0.7, default: 0.38), .slider("Smoothing", 0.05...1.5, default: 0.7), .choice("Metaball Lighting", lightingModels, default: 0)]
         case "Voxels":
             [.choice("Voxel Lighting", lightingModels, default: 1)]
         case "Toon":
@@ -836,7 +836,7 @@ public final class KeynoteDemo: DemoScene {
             if changed("Dice Style") || (self[flag: "Auto-roll"] && sincePhysicsReset > 5) {
                 resetPhysics()
             }
-            // As in DiceDemo: small fixed steps keep fast, small dice from passing through the walls.
+            // As in the dice test scene: small fixed steps keep fast, small dice from passing through the walls.
             physics?.step(deltaTime: min(deltaTime, 1.0 / 30.0), collisionSteps: 2)
         case "More Physics":
             updateMorePhysics(deltaTime: deltaTime)
@@ -1869,6 +1869,33 @@ public final class KeynoteDemo: DemoScene {
     // Made once: the shape is replaced every frame.
     private let metaballMaterial = PBRSceneMaterial(baseColor: [0.3, 0.55, 0.95], metallic: 0.2, roughness: 0.25)
 
+    private static let sdfShapes = ["Metaballs", "Carved", "Lens", "Chain"]
+
+    // The Signed Distance Fields slide's other shapes (#680): a smooth subtraction, a smooth intersection, and capsules
+    // in a smooth union.
+    private static func sdfShape(_ name: String, time t: Float, smoothing: Float) -> SignedDistanceShape {
+        let center = Transform3D(translation: [0, 1.2, 0])
+        switch name {
+        case "Carved":
+            let box = SignedDistanceShape.roundedBox(size: [1.8, 1.8, 1.8], cornerRadius: 0.2, transform: center)
+            let cutter = SignedDistanceShape.sphere(radius: 0.75, transform: .init(translation: [sin(t) * 1.1, 1.2 + cos(t * 0.7) * 0.4, 0.9]))
+            return .smoothSubtraction(box, cutter, smoothing: smoothing * 0.3)
+        case "Lens":
+            // The spheres stay closer than their combined radius, so the lens never vanishes.
+            let separation = 0.4 + 0.3 * sin(t)
+            let left = SignedDistanceShape.sphere(radius: 1, transform: .init(translation: [-separation, 1.2, 0]))
+            let right = SignedDistanceShape.sphere(radius: 1, transform: .init(translation: [separation, 1.2, 0]))
+            return .smoothIntersection(left, right, smoothing: smoothing * 0.3)
+        default:
+            let points = (0...6).map { index -> SIMD3<Float> in
+                let x = Float(index) * 0.5 - 1.5
+                return [x, 1.2 + sin(x * 2 + t * 2) * 0.35, cos(x * 1.5 + t) * 0.3]
+            }
+            let links = zip(points, points.dropFirst()).map { SignedDistanceShape.capsule(start: $0, end: $1, radius: 0.18) }
+            return .smoothUnion(links, smoothing: smoothing * 0.3)
+        }
+    }
+
     private func updateMetaballs(time: Float) {
         guard let metaballs else {
             return
@@ -1886,11 +1913,8 @@ public final class KeynoteDemo: DemoScene {
             )
             return .sphere(radius: radius + 0.1 * sin(phase * 3 + time), transform: .init(translation: position))
         }
-        // The other SDF Shape choices are the Signed Distance Fields demo's shapes (#680).
         let choice = Int((values["SDF Shape"] ?? 0).rounded())
-        let shape: SignedDistanceShape = choice > 0 && choice < SDFDemo.scenes.count
-            ? SDFDemo.shape(scene: SDFDemo.scenes[choice], time: time, smoothing: smoothing, blobs: count)
-            : .smoothUnion(spheres, smoothing: smoothing)
+        let shape = choice > 0 && choice < Self.sdfShapes.count ? Self.sdfShape(Self.sdfShapes[choice], time: time, smoothing: smoothing) : .smoothUnion(spheres, smoothing: smoothing)
         try? metaballs.setSignedDistanceShape(shape, surface: (values["Metaball Lighting"] ?? 0) == 0 ? .pbr(metaballMaterial) : .blinnPhong(.plastic([0.3, 0.55, 0.95], shininess: 48)), device: demoDevice)
     }
 
@@ -2880,18 +2904,18 @@ public final class KeynoteDemo: DemoScene {
         addTitle("Click a shape", size: 0.35, y: 2.8, color: [0.6, 0.65, 0.75], to: slide)
     }
 
-    // DiceDemo's wooden tray and dice, tilted toward the camera so the dice show from the slides' usual eye height.
+    // The wooden tray and dice, tilted toward the camera so the dice show from the slides' usual eye height.
     private static let trayTilt = simd_quatf(angle: 0.5, axis: [1, 0, 0])
 
     private func physicsSlide(_ slide: SceneGraph.Node) {
         addLight(to: slide, at: [3, 6, 6], intensity: 80)
         let tray = slide.addChild(SceneGraph.Node(label: "Dice Tray", transform: .init(translation: [0, 0.8, 0], rotation: Self.trayTilt)))
-        DiceDemo.buildTray(in: tray)
+        Dice.buildTray(in: tray)
         physicsDice = tray.addChild(SceneGraph.Node(label: "Dice"))
     }
 
-    // Throws six new dice, one of each D&D kind in mixed styles, from the tray's front-left corner, as DiceDemo.roll
-    // does. Hidden slides drop out of the physics world, so this runs on arrival.
+    // Throws six new dice, one of each D&D kind in mixed styles, from the tray's front-left corner. Hidden
+    // slides drop out of the physics world, so this runs on arrival.
     private func resetPhysics() {
         guard let physicsDice else {
             return
@@ -2901,18 +2925,18 @@ public final class KeynoteDemo: DemoScene {
         // Mixed, or every die in the chosen style (#681).
         let styleChoice = Int((values["Dice Style"] ?? 0).rounded())
         let styles = styleChoice > 0 && styleChoice <= DiceStyle.allCases.count ? [DiceStyle.allCases[styleChoice - 1]] : DiceStyle.allCases.shuffled(using: &diceGenerator)
-        let dice = DiceDemo.Kind.allCases.enumerated().compactMap { index, kind -> SceneGraph.Node? in
-            guard let die = DiceDemo.makeDie(kind, style: styles[index % styles.count]) else {
+        let dice = Dice.Kind.allCases.enumerated().compactMap { index, kind -> SceneGraph.Node? in
+            guard let die = Dice.makeDie(kind, style: styles[index % styles.count]) else {
                 return nil
             }
             let position = SIMD3<Float>(
-                -DiceDemo.trayWidth / 2 + 0.6 + Float(index % 4) * 0.6,
+                -Dice.trayWidth / 2 + 0.6 + Float(index % 4) * 0.6,
                 1.4 + Float(index / 4) * 0.6,
-                DiceDemo.trayDepth / 2 - 0.6 - Float.random(in: 0...0.3, using: &diceGenerator)
+                Dice.trayDepth / 2 - 0.6 - Float.random(in: 0...0.3, using: &diceGenerator)
             )
             let axis = simd_normalize(SIMD3<Float>.random(in: -1...1, using: &diceGenerator) + [0, 0.01, 0])
             let rotation = simd_quatf(angle: .random(in: 0...(2 * .pi), using: &diceGenerator), axis: axis)
-            die.transform = .init(translation: position, rotation: rotation, scale: SIMD3(repeating: DiceDemo.dieScale))
+            die.transform = .init(translation: position, rotation: rotation, scale: SIMD3(repeating: Dice.dieScale))
             physicsDice.addChild(die)
             return die
         }
@@ -2936,7 +2960,7 @@ public final class KeynoteDemo: DemoScene {
         }
     }
 
-    // A floor of pillars under a swarm of colored point lights (#611), like ManyLightsDemo. The lights stay near the
+    // A floor of pillars under a swarm of colored point lights (#611). The lights stay near the
     // floor and reach only a little way, so clustering lets each pixel shade a handful of them.
     private func manyLightsSlide(_ slide: SceneGraph.Node) {
         addLight(to: slide, at: [0, 6, 4], color: [0.5, 0.6, 1], intensity: 4)
@@ -3444,9 +3468,9 @@ public final class KeynoteDemo: DemoScene {
             let node = slide.addChild(SceneGraph.Node(shape: shape, material: BlinnPhongSceneMaterial.plastic(color, shininess: 32), transform: .init(translation: [Float(index) * 2.4 - 3.6, 1.1, 0])))
             node.run(.repeatForever(.rotate(by: .pi * 2, around: simd_normalize([0.3, 1, 0.2]), duration: 7)))
         }
-        if let die = DiceDemo.makeDie(.d20, style: .classicIvory) {
+        if let die = Dice.makeDie(.d20, style: .classicIvory) {
             die.physicsBody = nil
-            die.transform = .init(translation: [3.6, 1.1, 0], scale: SIMD3(repeating: DiceDemo.dieScale * 2.2))
+            die.transform = .init(translation: [3.6, 1.1, 0], scale: SIMD3(repeating: Dice.dieScale * 2.2))
             slide.addChild(die)
             die.run(.repeatForever(.rotate(by: .pi * 2, around: simd_normalize([1, 0.6, 0.2]), duration: 9)))
         }

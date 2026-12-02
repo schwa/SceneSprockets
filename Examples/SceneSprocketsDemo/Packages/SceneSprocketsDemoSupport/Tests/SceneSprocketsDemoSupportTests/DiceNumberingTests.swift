@@ -8,7 +8,7 @@ private struct Numbered {
     var values: [Int]
     var faces: [[Int]]
 
-    init(_ kind: DiceDemo.Kind) {
+    init(_ kind: Dice.Kind) {
         let vertices = DiceGeometry.solid(kind).vertices
         faces = DiceGeometry.faces(of: vertices)
         normals = faces.map { face in simd_normalize(face.map { vertices[$0] }.reduce(.zero, +)) }
@@ -26,8 +26,8 @@ private struct Numbered {
     }
 }
 
-@Test(arguments: [(DiceDemo.Kind.d6, 7), (.d8, 9), (.d10, 9), (.d12, 13), (.d20, 21)])
-func oppositeFacesAddUp(kind: DiceDemo.Kind, sum: Int) {
+@Test(arguments: [(Dice.Kind.d6, 7), (.d8, 9), (.d10, 9), (.d12, 13), (.d20, 21)])
+func oppositeFacesAddUp(kind: Dice.Kind, sum: Int) {
     let die = Numbered(kind)
     for value in die.values {
         #expect(value + die.opposite(of: value) == sum, "\(kind): \(value)")
@@ -35,8 +35,8 @@ func oppositeFacesAddUp(kind: DiceDemo.Kind, sum: Int) {
 }
 
 // #148: every edge and corner is beveled, and the bevel stays inside the solid.
-@Test(arguments: DiceDemo.Kind.allCases)
-func diceHaveBeveledEdgesAndCorners(kind: DiceDemo.Kind) {
+@Test(arguments: Dice.Kind.allCases)
+func diceHaveBeveledEdgesAndCorners(kind: Dice.Kind) {
     let solid = DiceGeometry.solid(kind)
     let faces = DiceGeometry.faces(of: solid.vertices)
     let edges = faces.map(\.count).reduce(0, +) / 2

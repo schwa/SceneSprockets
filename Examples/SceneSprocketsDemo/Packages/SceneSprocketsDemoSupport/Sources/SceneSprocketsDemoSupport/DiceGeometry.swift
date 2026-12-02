@@ -14,7 +14,7 @@ struct DiceGeometry {
 
     static let atlasSize = 1_024
 
-    init(_ kind: DiceDemo.Kind) {
+    init(_ kind: Dice.Kind) {
         let solid = Self.solid(kind)
         let faces = Self.faces(of: solid.vertices)
         let labels = Self.labels(kind, faces: faces, vertices: solid.vertices)
@@ -129,7 +129,7 @@ struct DiceGeometry {
 
     // MARK: Solids
 
-    static func solid(_ kind: DiceDemo.Kind) -> (vertices: [SIMD3<Float>], circumradius: Float) {
+    static func solid(_ kind: Dice.Kind) -> (vertices: [SIMD3<Float>], circumradius: Float) {
         let phi = (1 + sqrt(Float(5))) / 2
         let vertices: [SIMD3<Float>]
         let circumradius: Float
@@ -231,7 +231,7 @@ struct DiceGeometry {
     // MARK: Numbers
 
     // Per face: one number, or (for the D4) one number per corner.
-    static func labels(_ kind: DiceDemo.Kind, faces: [[Int]], vertices: [SIMD3<Float>]) -> [[String]] {
+    static func labels(_ kind: Dice.Kind, faces: [[Int]], vertices: [SIMD3<Float>]) -> [[String]] {
         if kind == .d4 {
             // Each corner shows its vertex's number, so the top vertex reads the same on every visible face.
             return faces.map { face in face.map { "\($0 + 1)" } }
@@ -276,7 +276,7 @@ struct DiceGeometry {
     }
 
     // The numbers mask and its alpha (for the normal map).
-    private static func drawMask(_ kind: DiceDemo.Kind, layouts: [FaceLayout], labels: [[String]]) -> (mask: CGImage, alpha: [Float]) {
+    private static func drawMask(_ kind: Dice.Kind, layouts: [FaceLayout], labels: [[String]]) -> (mask: CGImage, alpha: [Float]) {
         let size = atlasSize
         let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)

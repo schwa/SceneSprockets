@@ -65,7 +65,7 @@ struct GoldenImageTests {
     @Test(arguments: cases)
     @MainActor
     func matchesGolden(_ testCase: Case) throws {
-        let image = try DemoSnapshot.render(demoID: testCase.demo, width: 320, height: 200, frames: testCase.frames, values: testCase.values) { scene in
+        let image = try DemoSnapshot.render(demo: try TestScenes.demo(testCase.demo), width: 320, height: 200, frames: testCase.frames, values: testCase.values) { scene in
             if let title = testCase.slide, let keynote = scene as? KeynoteDemo, let index = KeynoteDemo.titles.firstIndex(of: title) {
                 keynote.show(slide: index)
             }

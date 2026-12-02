@@ -2,6 +2,7 @@ import GeometryLite3D
 import SceneSprockets
 import SceneSprocketsBlinnPhong
 import SceneSprocketsPBR
+@testable import SceneSprocketsDemoSupport
 import simd
 
 // One light at a time over a few casters, to compare directional, spot and point shadows (#67), with the shadow

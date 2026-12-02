@@ -11,7 +11,7 @@ import SceneSprocketsMaterialX
 import simd
 import Testing
 
-@Test(arguments: DemoCatalog.demos)
+@Test(arguments: TestScenes.all)
 @MainActor
 func demoBuildsUpdatesAndRenders(demo: Demo) throws {
     let scene = demo.make()
@@ -55,9 +55,10 @@ func sceneDemoViewInitBuildsNoScene() throws {
 func generatedDiceRoundTrip() throws {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(Archive.pathExtension)
     defer { try? FileManager.default.removeItem(at: url) }
-    let warnings = try DemoSnapshot.save(demoID: "dice", to: url, frames: 1)
+    let dice = try TestScenes.demo("dice")
+    let warnings = try DemoSnapshot.save(demo: dice, to: url, frames: 1)
     #expect(!warnings.contains { $0.contains("not a shape") })
-    let saved = DemoCatalog.demos.first { $0.id == "dice" }!.make().sceneGraph.meshEntries().count
+    let saved = dice.make().sceneGraph.meshEntries().count
     let (loaded, readWarnings) = try DemoSnapshot.archive.read(from: url)
     #expect(readWarnings.isEmpty, "\(readWarnings)")
     #expect(loaded.meshEntries().count == saved)
@@ -612,10 +613,12 @@ func bumpNormalMapPointsUpOnTop() throws {
 @Test
 @MainActor
 func catalogMatchesAppAndIDsAreUnique() {
-    // The app adds custom DemoViews (Tree Appreciator) after the catalog's scene demos.
+    // The app may add custom DemoViews after the catalog's scene demos.
     let appIDs = SceneGraphDemos.all.map { $0.metadata.id.rawValue }
     #expect(Array(appIDs.prefix(DemoCatalog.demos.count)) == DemoCatalog.demos.map(\.id))
     #expect(Set(appIDs).count == appIDs.count)
+    let allIDs = TestScenes.all.map(\.id)
+    #expect(Set(allIDs).count == allIDs.count)
 }
 
 // #529: every scene of the SDF demo builds a valid shape over time, and the demo shows each one.
@@ -651,7 +654,7 @@ func sdfDemoScenesBuildShapes() throws {
 @Test
 @MainActor
 func demoParametersHaveDefaults() {
-    for demo in DemoCatalog.demos {
+    for demo in TestScenes.all {
         let scene = demo.make()
         for parameter in scene.parameters {
             #expect(scene.values[parameter.name] == parameter.defaultValue)

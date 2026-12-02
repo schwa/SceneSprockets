@@ -2,6 +2,7 @@ import GeometryLite3D
 import SceneSprockets
 import SceneSprocketsAddOns
 import SceneSprocketsBlinnPhong
+@testable import SceneSprocketsDemoSupport
 import simd
 
 // Raymarched signed distance shapes (SceneSprocketsAddOns#3), lit and depth-tested like meshes (#529). Each scene

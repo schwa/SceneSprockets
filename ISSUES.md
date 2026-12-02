@@ -10318,14 +10318,15 @@ Likely cause: joltc keeps a process-wide map from JPH::PhysicsSystem* to JPH_Phy
 ## 443: Standalone demos duplicate or sit outside the keynote
 
 +++
-status: open
+status: closed
 priority: low
 kind: task
 labels: area:demo, effort:m, has-subtasks
 milestone: Demo
 depends: 678, 679, 680, 681
 created: 2026-11-17T02:19:23Z
-updated: 2026-12-02T17:29:17Z
+updated: 2026-12-02T18:45:58Z
+closed: 2026-12-02T18:45:58Z
 +++
 
 The demo app has standalone demos besides the keynote (Shadows, Gears, Dice, Metaballs, SceneKit Features, and others). Some show features the keynote already covers; others show features the keynote does not cover at all. Two places to maintain the same showcases.
@@ -10344,6 +10345,7 @@ Overlap today:
 Open question: which to fold in and remove? Proposed: fold Shadows and SDF into their slides' controls and remove them; remove SceneKit Features and Many Lights; keep Dice, Gears and Tree Appreciator as standalone showcases.
 
 - `2026-12-02T17:29:18Z`: Per schwa (2026-12-02): the keynote deck should cover everything the standalone demos show; Gears is out of scope. Gaps filed as #678-#681.
+- `2026-12-02T18:45:58Z`: The app now lists only the keynote. SceneKit Features, Shadows, Many Lights, SDF, Dice and Gears moved to the test target as test scenes (TestScenes) so their golden and unit tests keep running; Tree Appreciator is unlisted but its code stays. Dice tray/die helpers are shared via Dice in Sources; the keynote has its own copy of the SDF shapes.
 
 ---
 

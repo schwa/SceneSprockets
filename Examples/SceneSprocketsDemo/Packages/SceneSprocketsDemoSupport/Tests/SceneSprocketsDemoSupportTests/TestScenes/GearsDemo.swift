@@ -3,6 +3,7 @@ import GeometryLite3D
 import SceneSprockets
 import SceneSprocketsBlinnPhong
 import SceneSprocketsPBR
+@testable import SceneSprocketsDemoSupport
 import simd
 import SwiftMesh
 

@@ -2,6 +2,7 @@ import GeometryLite3D
 import Metal
 import SceneSprockets
 import SceneSprocketsBlinnPhong
+@testable import SceneSprocketsDemoSupport
 import SceneSprocketsShaderMaterial
 import simd
 import SwiftMesh
