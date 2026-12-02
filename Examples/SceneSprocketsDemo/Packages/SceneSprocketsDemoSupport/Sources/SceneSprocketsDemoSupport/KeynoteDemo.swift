@@ -498,6 +498,7 @@ public final class KeynoteDemo: DemoScene {
         "Physics": """
         • Rigid body physics: give a node a physics body and step the world.
         • Each die uses a convex hull collision shape. They land on real faces.
+        • Dice Style picks one of the PBR dice styles; Roll Dice in the toolbar throws again.
         """,
         "More Physics": """
         • Joints: a chain of ball joints hangs from the world and swings.
@@ -653,7 +654,7 @@ public final class KeynoteDemo: DemoScene {
         case "Many Lights":
             [.slider("Swarm Size", 1...Float(maximumSwarmLights), default: 300), .slider("Swarm Range", 0.5...4, default: 1.6), .slider("Swarm Speed", 0...3, default: 1)]
         case "Physics":
-            [.toggle("Auto-roll", default: true)]
+            [.toggle("Auto-roll", default: true), .choice("Dice Style", ["Mixed"] + DiceStyle.allCases.map(\.rawValue), default: 0)]
         case "More Physics":
             [.toggle("Physics Debug", default: false), .slider("Walk Speed", 0...4, default: 1.5)]
         case "Signed Distance Fields":
@@ -832,7 +833,7 @@ public final class KeynoteDemo: DemoScene {
             burningFox?.update(sceneGraph: sceneGraph, deltaTime: deltaTime)
         case "Physics":
             sincePhysicsReset += deltaTime
-            if self[flag: "Auto-roll"], sincePhysicsReset > 5 {
+            if changed("Dice Style") || (self[flag: "Auto-roll"] && sincePhysicsReset > 5) {
                 resetPhysics()
             }
             // As in DiceDemo: small fixed steps keep fast, small dice from passing through the walls.
@@ -2897,7 +2898,9 @@ public final class KeynoteDemo: DemoScene {
         }
         sincePhysicsReset = 0
         physicsDice.removeAllChildren()
-        let styles = DiceStyle.allCases.shuffled(using: &diceGenerator)
+        // Mixed, or every die in the chosen style (#681).
+        let styleChoice = Int((values["Dice Style"] ?? 0).rounded())
+        let styles = styleChoice > 0 && styleChoice <= DiceStyle.allCases.count ? [DiceStyle.allCases[styleChoice - 1]] : DiceStyle.allCases.shuffled(using: &diceGenerator)
         let dice = DiceDemo.Kind.allCases.enumerated().compactMap { index, kind -> SceneGraph.Node? in
             guard let die = DiceDemo.makeDie(kind, style: styles[index % styles.count]) else {
                 return nil

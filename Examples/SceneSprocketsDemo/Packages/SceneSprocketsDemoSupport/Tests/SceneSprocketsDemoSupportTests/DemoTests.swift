@@ -365,6 +365,7 @@ func keynoteSlidePickerSwitchesInstantly() throws {
 func keynoteSlideControlsFollowTheSlide() throws {
     let keynote = try keynoteShowing("Physics")
     #expect(keynote.contextActions.map(\.name) == ["Roll Dice"])
+    #expect(keynote.contextParameters.map(\.name) == ["Auto-roll", "Dice Style"])
     #expect(keynote[flag: "Auto-roll"])
     keynote.show(slide: try #require(KeynoteDemo.titles.firstIndex(of: "Signed Distance Fields")))
     #expect(keynote.contextActions.isEmpty)

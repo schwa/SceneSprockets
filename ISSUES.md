@@ -15509,15 +15509,18 @@ The Signed Distance Fields demo shows merging metaballs, a carved box, a lens an
 ## 681: Keynote does not show the dice styles or roll on demand
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
-updated: 2026-12-02T17:29:17Z
+updated: 2026-12-02T18:07:16Z
+closed: 2026-12-02T18:07:16Z
 +++
 
 The Dice demo shows D4 to D20 dice in a dozen PBR styles and rolls on click or Space. The keynote's Physics slide throws dice in mixed styles on a timer (Auto-roll), but does not present the styles or let the presenter roll.
+
+- `2026-12-02T18:07:16Z`: Physics slide: Dice Style choice (Mixed or one PBR style); Roll Dice already rolls on demand. Checked by render; no golden because the dice physics is not deterministic.
 
 ---
 
