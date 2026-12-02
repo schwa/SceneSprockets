@@ -15598,6 +15598,8 @@ created: 2026-12-02T20:55:49Z
 
 The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave out details that make a slide's point, for example how many lights the Many Lights slide is drawing.
 
+- `2026-12-02T20:56:26Z`: Related: #687 (plain-English rewrite of the same descriptions).
+
 ---
 
 ## 686: Keynote Performance slide is named for the wrong thing and shows its stats as an in-scene subtitle
@@ -15623,15 +15625,16 @@ Rename the slide to "Instancing", remove the in-scene subtitle, and put its info
 status: new
 priority: low
 kind: enhancement
-labels: area:demo, effort:s, 
+labels: area:demo, effort:s
 created: 2026-12-02T20:56:24Z
-updated: 2026-12-02T20:56:24Z
 +++
 
 Some slide descriptions read like AI-generated marketing copy, for example "a single modifier" / "with one view modifier" in KeynoteSummaries. The descriptions (KeynoteSummaries) and speaker notes should be plain, direct technical English.
 
 ## Proposed fix (per schwa)
 Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplified Technical English).
+
+- `2026-12-02T20:56:26Z`: Related: #685 (more concrete details in the same descriptions).
 
 ---
 
