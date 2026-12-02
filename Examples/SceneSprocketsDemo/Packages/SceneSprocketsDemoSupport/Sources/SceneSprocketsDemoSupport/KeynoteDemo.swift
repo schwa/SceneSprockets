@@ -1234,9 +1234,13 @@ public final class KeynoteDemo: DemoScene {
         }
     }
 
-    // The slide's description. The Instancing slide's says how many crates it draws, and how (#686).
+    // The slide's description. Slides with a count on screen give the current count (#685, #686).
     private func summary(forSlideAt index: Int) -> String? {
         let title = Self.titles[index]
+        if title == "Many Lights" {
+            let count = Int((values["Swarm Size"] ?? 300).rounded())
+            return "\(count) point lights. The lights are sorted into a grid of view clusters, and each pixel shades only the lights in its cluster."
+        }
         guard title == "Instancing" else {
             return Self.summaries[title]
         }

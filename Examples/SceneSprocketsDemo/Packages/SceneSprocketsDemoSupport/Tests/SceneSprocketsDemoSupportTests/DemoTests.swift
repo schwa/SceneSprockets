@@ -190,6 +190,17 @@ func instancingSlideDescriptionHasTheCrateCount() throws {
     #expect(keynote.sceneGraph.root.childNode(withLabel: "Crate Count") == nil)
 }
 
+// #685: the Many Lights slide's description gives the current number of lights.
+@Test
+@MainActor
+func manyLightsSlideDescriptionHasTheLightCount() throws {
+    let keynote = try keynoteShowing("Many Lights")
+    keynote.values["Swarm Size"] = 120
+    keynote.update(time: 0, deltaTime: 1.0 / 60)
+    let summary = try #require(keynote.codeSamplePlacements.first { abs($0.offset) < 0.01 }?.summary)
+    #expect(summary.hasPrefix("120 point lights"))
+}
+
 // #616: the Lights slide has an ambient light node that the Ambient Light slider sets.
 @Test
 @MainActor

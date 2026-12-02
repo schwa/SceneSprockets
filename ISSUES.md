@@ -15594,17 +15594,19 @@ Do not show the circle until the transition into the slide has finished, and hid
 ## 685: Keynote slide descriptions leave out concrete details
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:55:49Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-02T21:12:36Z
+closed: 2026-12-02T21:12:36Z
 +++
 
 The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave out details that make a slide's point, for example how many lights the Many Lights slide is drawing.
 
 - `2026-12-02T20:56:26Z`: Related: #687 (plain-English rewrite of the same descriptions).
+- `2026-12-02T21:12:36Z`: Slide descriptions rewritten with concrete details from each slide; Many Lights and Instancing give live counts from their controls.
 
 ---
 
