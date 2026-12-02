@@ -15473,15 +15473,18 @@ The SceneKit Features demo shows node category masks (which cameras draw a node,
 ## 679: Keynote Shadows slide shows only directional shadows
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
-updated: 2026-12-02T17:29:17Z
+updated: 2026-12-02T17:50:05Z
+closed: 2026-12-02T17:50:05Z
 +++
 
 The Shadows demo shows directional, spot and point light shadows, shadow intensity, softness and color, and a floor that can stop receiving shadows. The keynote's Shadows slide has only a directional sun (Cast Shadows, Sun Angle, Shadow Spin), and Shadow Settings covers cascades and resolution.
+
+- `2026-12-02T17:50:05Z`: Shadows slide: Shadow Light (directional/spot/point), intensity, softness, blue shadows and Floor Receives Shadows.
 
 ---
 

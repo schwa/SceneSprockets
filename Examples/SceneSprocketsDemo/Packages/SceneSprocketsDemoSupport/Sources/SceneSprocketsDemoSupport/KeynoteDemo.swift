@@ -162,6 +162,7 @@ public final class KeynoteDemo: DemoScene {
     private var orbitPaths: [SceneGraph.Node] = []
     private var colorLightPivots: [SceneGraph.Node] = []
     private var shadowSun: SceneGraph.Node?
+    private var shadowFloor: SceneGraph.Node?
     private var alphaDisc: SceneGraph.Node?
     // Each node with the material it was built with, which the slide's controls copy and change.
     private var glassPieces: [(node: SceneGraph.Node, base: PBRMaterial)] = []
@@ -345,8 +346,9 @@ public final class KeynoteDemo: DemoScene {
         • Blinn-Phong and PBR both use the clusters; the result matches shading every light.
         """,
         "Shadows": """
-        • Shadow maps from a directional sun light.
-        • Turn them on in SceneView with Shadows; softness and intensity are settings.
+        • Shadow maps from directional, spot and point lights: switch with Shadow Light.
+        • Turn them on in SceneView with Shadows; intensity, softness and color are settings.
+        • A mesh can stop receiving shadows: turn off Floor Receives Shadows.
         """,
         "Fog": """
         • Fog is one property on the scene graph: sceneGraph.fog.
@@ -577,7 +579,11 @@ public final class KeynoteDemo: DemoScene {
         case "Category Masks":
             [.toggle("Red Light Group B Only", default: true), .toggle("Camera Draws Group B", default: true)]
         case "Shadows":
-            [.toggle("Cast Shadows", default: true), .slider("Sun Angle", -90...90, default: 0), .slider("Shadow Spin", 0...3, default: 1)]
+            [
+                .choice("Shadow Light", shadowLightTypes), .toggle("Cast Shadows", default: true), .slider("Sun Angle", -90...90, default: 0),
+                .slider("Shadow Intensity", 0...1, default: 0.75), .slider("Shadow Softness", 0...4, default: 2), .toggle("Blue Shadows", default: false),
+                .toggle("Floor Receives Shadows", default: true), .slider("Shadow Spin", 0...3, default: 1)
+            ]
         case "Fog":
             [
                 .toggle("Fog", default: true), .slider("Fog Density", 0...0.2, default: 0.06)
@@ -857,6 +863,7 @@ public final class KeynoteDemo: DemoScene {
     private func applySceneSettings() {
         let castsShadows = currentTitle != "Shadows" || self[flag: "Cast Shadows"]
         shadows = Self.shadowedTitles.contains(currentTitle) && castsShadows ? shadowRenderer : nil
+        applyShadowSettings()
         // The Gizmos slide selects one of its shapes; other slides show no selection.
         showsSelectionOutline = currentTitle == "Gizmos"
         selectGizmoObject(gizmoTarget)
@@ -1080,9 +1087,16 @@ public final class KeynoteDemo: DemoScene {
                 let angle = self[value: "Sun Angle"] * .pi / 180
                 shadowSun.transform = Transform3D(position: simd_quatf(angle: angle, axis: [0, 1, 0]).act([3, 6, 4]), lookingAt: .zero)
             }
+            if changed("Shadow Light"), let shadowSun {
+                shadowSun.content = .light(Self.shadowLight(type: Int(self[value: "Shadow Light"])))
+            }
             if changed("Cast Shadows") {
                 shadows = self[flag: "Cast Shadows"] ? shadowRenderer : nil
             }
+            if changed("Floor Receives Shadows"), let shadowFloor, case let .mesh(mesh, materials, castsShadow, _) = shadowFloor.content {
+                shadowFloor.content = .mesh(mesh, materials: materials, castsShadow: castsShadow, receivesShadow: self[flag: "Floor Receives Shadows"])
+            }
+            applyShadowSettings()
         case "Blend Modes":
             if changed("Alpha Opacity"), let alphaDisc, case let .mesh(mesh, materials, castsShadow, receivesShadow) = alphaDisc.content, var material = materials.first as? BlinnPhongSceneMaterial {
                 material.opacity = self[value: "Alpha Opacity"]
@@ -1392,7 +1406,8 @@ public final class KeynoteDemo: DemoScene {
             sun.transform.translation = [3, 6, 4]
             sun.look(at: .zero)
             SceneView(scene, renderers: renderers)
-                .sceneShadows(Shadows(intensity: 0.75, softness: 2))
+                .sceneShadows(Shadows(intensity: 0.75, color: [0.2, 0.3, 1], softness: 2))
+            floor.content = .mesh(mesh, materials: materials, receivesShadow: false)
             """, to: slide)
         case "Custom Shaders":
             customShadersSlide(slide)
@@ -2245,12 +2260,38 @@ public final class KeynoteDemo: DemoScene {
         }
     }
 
+    private static let shadowLightTypes = ["Directional", "Spot", "Point"]
+
+    // The Shadows slide's light (#679). Isolation masks live on the node, so swapping the content keeps them.
+    private static func shadowLight(type: Int) -> Light {
+        switch type {
+        case 1:
+            var light = Light.spot(color: [1, 0.95, 0.9], intensity: 90, innerConeAngle: .pi / 8, outerConeAngle: .pi / 5)
+            light.range = 20
+            return light
+        case 2:
+            var light = Light(type: .point, color: [1, 0.95, 0.9], intensity: 90)
+            light.range = 20
+            return light
+        default:
+            return Light(type: .directional, color: [1, 0.95, 0.9], intensity: 1.5)
+        }
+    }
+
+    // The renderer is shared with the other shadowed slides, so only the Shadows slide changes its settings.
+    private func applyShadowSettings() {
+        let isShadowsSlide = currentTitle == "Shadows"
+        shadowRenderer.intensity = isShadowsSlide ? self[value: "Shadow Intensity"] : 0.75
+        shadowRenderer.softness = isShadowsSlide ? Int(self[value: "Shadow Softness"].rounded()) : 2
+        shadowRenderer.color = isShadowsSlide && self[flag: "Blue Shadows"] ? [0.2, 0.3, 1] : .zero
+    }
+
     private func shadowsSlide(_ slide: SceneGraph.Node) {
         // Tilted toward the camera so the shadows on the floor show.
         let stage = slide.addChild(SceneGraph.Node(label: "Stage", transform: .init(translation: [0, 0.8, -2.5], rotation: simd_quatf(angle: 0.35, axis: [1, 0, 0]))))
         let slide = stage
         shadowSun = slide.addChild(SceneGraph.Node(label: "Sun", transform: Transform3D(position: [3, 6, 4], lookingAt: .zero), content: .light(Light(type: .directional, color: [1, 0.95, 0.9], intensity: 1.5))))
-        slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 12, height: 0.1, length: 6), material: BlinnPhongSceneMaterial.plastic([0.7, 0.7, 0.75], shininess: 8), transform: .init(translation: [0, -0.05, 0])))
+        shadowFloor = slide.addChild(SceneGraph.Node(label: "Floor", shape: .box(width: 12, height: 0.1, length: 6), material: BlinnPhongSceneMaterial.plastic([0.7, 0.7, 0.75], shininess: 8), transform: .init(translation: [0, -0.05, 0])))
         let torus = slide.addChild(SceneGraph.Node(shape: .torus(ringRadius: 0.8, pipeRadius: 0.25), material: BlinnPhongSceneMaterial.plastic([0.95, 0.75, 0.3], shininess: 48), transform: .init(translation: [0, 1.8, 0])))
         torus.run(.repeatForever(.rotate(by: .pi * 2, around: simd_normalize([1, 0.5, 0]), duration: 6)))
         slide.addChild(SceneGraph.Node(shape: .box(width: 1, height: 1, length: 1), material: BlinnPhongSceneMaterial.plastic([0.9, 0.35, 0.3]), transform: .init(translation: [-3, 0.5, 0])))
