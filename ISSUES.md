@@ -15545,6 +15545,47 @@ Goal: the keynote deck shows every feature the standalone demos (SceneKit Featur
 
 ---
 
+## 683: Keynote Video Textures slide uses a weak video
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo, effort:s
+created: 2026-12-02T20:54:45Z
++++
+
+The keynote's Video Textures slide plays AppleEventVideo.mp4 (DemoAssets). The video does not show off video textures well.
+
+## Proposed fix (per schwa)
+Use a better video.
+
+---
+
+## 684: Keynote Gizmos slide's ceiling circle shows on neighbouring slides during transitions
+
++++
+status: new
+priority: low
+kind: bug
+labels: area:demo,effort:s
+created: 2026-12-02T20:54:45Z
++++
+
+The keynote's Gizmos slide has a circle on its "ceiling". While the camera flies to or from that slide, the circle is visible over the neighbouring slides.
+
+Steps:
+1. Run the keynote and go to the slide before Gizmos.
+2. Advance to Gizmos (or advance from Gizmos to the next slide).
+
+Expected: the circle is not seen over other slides.
+Actual: it is visible during the transition.
+
+## Proposed fix (per schwa)
+Do not show the circle until the transition into the slide has finished, and hide it as the transition out starts.
+
+---
+
 ## Milestone M1: Correctness
 
 +++
