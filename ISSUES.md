@@ -10321,10 +10321,11 @@ Likely cause: joltc keeps a process-wide map from JPH::PhysicsSystem* to JPH_Phy
 status: open
 priority: low
 kind: task
-labels: area:demo, effort:m
+labels: area:demo, effort:m, has-subtasks
 milestone: Demo
+depends: 678, 679, 680, 681
 created: 2026-11-17T02:19:23Z
-updated: 2026-11-23T02:11:51Z
+updated: 2026-12-02T17:29:17Z
 +++
 
 The demo app has standalone demos besides the keynote (Shadows, Gears, Dice, Metaballs, SceneKit Features, and others). Some show features the keynote already covers; others show features the keynote does not cover at all. Two places to maintain the same showcases.
@@ -10341,6 +10342,8 @@ Overlap today:
 - Tree Appreciator: its own two-view layout, which a slide cannot host (#248 deferred).
 
 Open question: which to fold in and remove? Proposed: fold Shadows and SDF into their slides' controls and remove them; remove SceneKit Features and Many Lights; keep Dice, Gears and Tree Appreciator as standalone showcases.
+
+- `2026-12-02T17:29:18Z`: Per schwa (2026-12-02): the keynote deck should cover everything the standalone demos show; Gears is out of scope. Gaps filed as #678-#681.
 
 ---
 
@@ -15452,11 +15455,12 @@ Use a slight gradient instead of pure black.
 ## 678: Keynote has no slide on category masks
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
+updated: 2026-12-02T17:29:17Z
 +++
 
 The SceneKit Features demo shows node category masks (which cameras draw a node, which lights light it). The keynote uses category masks internally to keep each slide's lights on that slide, but no slide presents the feature.
@@ -15466,11 +15470,12 @@ The SceneKit Features demo shows node category masks (which cameras draw a node,
 ## 679: Keynote Shadows slide shows only directional shadows
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
+updated: 2026-12-02T17:29:17Z
 +++
 
 The Shadows demo shows directional, spot and point light shadows, shadow intensity, softness and color, and a floor that can stop receiving shadows. The keynote's Shadows slide has only a directional sun (Cast Shadows, Sun Angle, Shadow Spin), and Shadow Settings covers cascades and resolution.
@@ -15480,11 +15485,12 @@ The Shadows demo shows directional, spot and point light shadows, shadow intensi
 ## 680: Keynote shows only metaballs from the signed distance field features
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
+updated: 2026-12-02T17:29:17Z
 +++
 
 The Signed Distance Fields demo shows merging metaballs, a carved box, a lens and a capsule chain. The keynote's Metaballs slide shows only the metaballs.
@@ -15494,11 +15500,12 @@ The Signed Distance Fields demo shows merging metaballs, a carved box, a lens an
 ## 681: Keynote does not show the dice styles or roll on demand
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T17:28:45Z
+updated: 2026-12-02T17:29:17Z
 +++
 
 The Dice demo shows D4 to D20 dice in a dozen PBR styles and rolls on click or Space. The keynote's Physics slide throws dice in mixed styles on a timer (Auto-roll), but does not present the styles or let the presenter roll.
@@ -15508,16 +15515,19 @@ The Dice demo shows D4 to D20 dice in a dozen PBR styles and rolls on click or S
 ## 682: Keynote deck does not cover everything the standalone demos show
 
 +++
-status: new
+status: closed
 priority: low
 kind: task
 labels: area:demo, effort:m, has-subtasks
 depends: 678, 679, 680, 681
 created: 2026-12-02T17:28:45Z
-updated: 2026-12-02T17:28:45Z
+updated: 2026-12-02T17:29:18Z
+closed: 2026-12-02T17:29:18Z
 +++
 
 Goal: the keynote deck shows every feature the standalone demos (SceneKit Features, Shadows, Many Lights, Signed Distance Fields, Dice) show, so it can be the main demo. The Gears demo is out of scope.
+
+- `2026-12-02T17:29:18Z`: Duplicate of #443; its subtasks moved there.
 
 ---
 
