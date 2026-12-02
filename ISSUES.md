@@ -15697,6 +15697,46 @@ Unify the lighting across slides as much as possible, and keep slide-specific li
 
 ---
 
+## 690: Faded ShaderMaterial meshes show their back faces
+
++++
+status: closed
+priority: medium
+kind: bug
+labels: area:materials, effort:s
+created: 2026-12-02T21:35:02Z
+updated: 2026-12-02T23:34:10Z
+closed: 2026-12-02T23:34:10Z
++++
+
+When a node with a ShaderMaterial fades (node opacity below 1 on an otherwise opaque material), its back faces and far side blend through the front. Blinn-Phong does not do this (#327: depth-only pass, then color only on the nearest surface); ShaderMaterial draws once with no depth write.
+
+Seen on the keynote's Custom Shaders slide during the slide transition: the far side of the torus shows through, and the pink capsule shows a seam line at its edge. At opacity 0.5 offscreen it is clear; Blinn-Phong shapes at the same opacity look correct.
+
+Expected: a faded closed ShaderMaterial mesh blends as one surface, like a faded quad.
+Actual: back faces blend in index order over the front faces.
+
+- `2026-12-02T23:34:10Z`: ShaderMaterial now draws faded meshes like Blinn-Phong: depth-only pass, then color on the nearest surface. Test fadedClosedShaderMaterialMeshBlendsOnce fails before (box 164 vs quad 187) and passes after; the Custom Shaders slide at opacity 0.5 renders cleanly.
+
+---
+
+## 691: Golden images of transparent renders are compared without a background
+
++++
+status: new
+priority: low
+kind: task
+labels: area:build, effort:s
+created: 2026-12-02T21:36:44Z
++++
+
+The keynote goldens now have a transparent background (#677), because the keynote clears to alpha 0 and draws its gradient in SwiftUI. The golden PNGs store that transparency, so they are hard to review (viewers show white or a checkerboard) and the comparison ignores how the image looks over a background. The package uses GoldenImage 0.1.7.
+
+## Proposed fix (per schwa)
+Update GoldenImage to 0.1.9 or newer, and use its background support for golden images of renders with a transparent background.
+
+---
+
 ## Milestone M1: Correctness
 
 +++

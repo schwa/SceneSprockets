@@ -192,7 +192,14 @@ struct ShaderMaterialDrawsElement: Element {
             let shadowTexture = needsLighting ? try shadow.map { $0.shadowMap.depthTexture(forSubmission: submissionIndex) } ?? ShaderMaterialSampleLibrary.placeholderShadowMap() : nil
             let shadowSampler = needsLighting ? try shadow?.shadowMap.sampler ?? ShaderMaterialSampleLibrary.placeholderShadowSampler() : nil
             return ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                try draw(item, context: context, cameraPosition: cameraPosition, lightValues: lightValues, lightCount: lightCount, shadowTexture: shadowTexture, shadowSampler: shadowSampler)
+                // A faded mesh (node opacity on an otherwise opaque material) blends as one surface, as Blinn-Phong
+                // does (#327, #690): a depth-only draw, then color only where its nearest face is.
+                if Self.isFaded(item) {
+                    try draw(item, context: context, cameraPosition: cameraPosition, lightValues: lightValues, lightCount: lightCount, shadowTexture: shadowTexture, shadowSampler: shadowSampler, pass: .depthOnly)
+                    try draw(item, context: context, cameraPosition: cameraPosition, lightValues: lightValues, lightCount: lightCount, shadowTexture: shadowTexture, shadowSampler: shadowSampler, pass: .nearestColor)
+                } else {
+                    try draw(item, context: context, cameraPosition: cameraPosition, lightValues: lightValues, lightCount: lightCount, shadowTexture: shadowTexture, shadowSampler: shadowSampler, pass: .normal)
+                }
             }
         }
     }
@@ -208,12 +215,21 @@ struct ShaderMaterialDrawsElement: Element {
         )
     }
 
+    enum Pass {
+        case normal, depthOnly, nearestColor
+    }
+
+    static func isFaded(_ item: ShaderMaterialItem) -> Bool {
+        let state = item.material.renderState
+        return item.isTransparent && !item.material.usesAlphaBlending && state.fillMode == .fill && state.readsFromDepthBuffer && state.writesToDepthBuffer
+    }
+
     // swiftlint:disable:next function_parameter_count
-    private func draw(_ item: ShaderMaterialItem, context: RenderContext, cameraPosition: SIMD3<Float>, lightValues: [LightingLight], lightCount: Int32, shadowTexture: MTLTexture?, shadowSampler: MTLSamplerState?) throws -> some Element {
+    private func draw(_ item: ShaderMaterialItem, context: RenderContext, cameraPosition: SIMD3<Float>, lightValues: [LightingLight], lightCount: Int32, shadowTexture: MTLTexture?, shadowSampler: MTLSamplerState?, pass: Pass) throws -> AnyElement {
         let transforms = ShaderMaterialTransforms(modelMatrix: item.modelMatrix, viewMatrix: context.viewMatrix, projectionMatrix: context.projectionMatrix, cameraPosition: cameraPosition, opacity: item.opacity, stereoViews: context.stereoViews)
         let lighting = lighting(lightCount: lightCount, receivesShadow: item.receivesShadow)
         let submesh = item.mesh.submeshes[item.submeshIndex]
-        return try RenderPipeline(label: "ShaderMaterial", vertexShader: item.material.vertexShader, fragmentShader: item.material.fragmentShader) {
+        let pipeline = try RenderPipeline(label: "ShaderMaterial", vertexShader: item.material.vertexShader, fragmentShader: item.material.fragmentShader) {
             materialDraw(submesh, cullMode: item.material.renderState.cullMode, isMirrored: item.modelMatrix.isMirroring, fillMode: item.material.renderState.fillMode, stereoViews: context.stereoViews)
             .vertexBuffers(item.mesh.vertexBuffers)
             .parameters { parameters in
@@ -240,8 +256,27 @@ struct ShaderMaterialDrawsElement: Element {
             }
         }
         .vertexDescriptor(item.mesh.vertexDescriptor.mtlVertexDescriptor)
-        .materialRenderState(item.material.renderState, isTransparent: item.isTransparent, writesBlendedDepth: context.stereoViews != nil)
-        .vertexAmplification(count: context.viewCount)
+        let stereo = context.stereoViews != nil
+        switch pass {
+        case .normal:
+            return pipeline
+                .materialRenderState(item.material.renderState, isTransparent: item.isTransparent, writesBlendedDepth: stereo)
+                .vertexAmplification(count: context.viewCount)
+                .eraseToAnyElement()
+        case .depthOnly:
+            return pipeline
+                .depthCompare(function: .greater, writes: true)
+                .renderPipelineDescriptorTransformer { descriptor in
+                    descriptor.colorAttachments[0].writeMask = []
+                }
+                .vertexAmplification(count: context.viewCount)
+                .eraseToAnyElement()
+        case .nearestColor:
+            return pipeline
+                .materialRenderState(item.material.renderState, isTransparent: true, writesBlendedDepth: stereo, depthFunction: .greaterEqual)
+                .vertexAmplification(count: context.viewCount)
+                .eraseToAnyElement()
+        }
     }
 }
 

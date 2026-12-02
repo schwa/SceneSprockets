@@ -112,6 +112,25 @@ func fadedClosedMeshBlendsOnce() throws {
     #expect(abs(Int(box) - Int(quad)) < 6)
 }
 
+// #690: a faded closed ShaderMaterial box blends as one surface too, like a faded quad.
+@Test(.enabled(if: deviceSupportsMetal4))
+@MainActor
+func fadedClosedShaderMaterialMeshBlendsOnce() throws {
+    func red(_ mesh: MetalMesh) throws -> UInt8 {
+        let root = SceneGraph.Node()
+        root.addChild(SceneGraph.Node(transform: .init(translation: [0, 0, 4]), content: .camera(Camera(projection: PerspectiveProjection(verticalAngleOfView: .degrees(40))))))
+        root.addChild(SceneGraph.Node(content: .mesh(mesh, material: ShaderMaterial.rim(color: [1, 0, 0])))).opacity = 0.5
+        let element = SceneGraphElement(sceneGraph: SceneGraph(root: root), aspectRatio: 1, renderers: [ShaderMaterialRenderer()])
+        let texture = try OffscreenRenderer(size: CGSize(width: 16, height: 16)).render(element).texture
+        var value = SIMD4<UInt8>.zero
+        texture.getBytes(&value, bytesPerRow: 4, from: MTLRegionMake2D(8, 8, 1, 1), mipmapLevel: 0)
+        return value.z
+    }
+    let box = try red(SceneGraph.Shape.box(width: 1, height: 1, length: 1).metalMesh())
+    let quad = try red(SceneGraph.Shape.plane(width: 1, height: 1).metalMesh())
+    #expect(abs(Int(box) - Int(quad)) < 6, "box \(box), quad \(quad)")
+}
+
 // A half-opaque red quad (opacity from its parent node) in front of an opaque blue quad: both colors show.
 @Test(.enabled(if: deviceSupportsMetal4), arguments: [false, true])
 @MainActor
