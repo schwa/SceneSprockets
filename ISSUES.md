@@ -15644,7 +15644,7 @@ Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplif
 status: new
 priority: low
 kind: enhancement
-labels: area:demo,effort:m
+labels: area:demo, effort:m
 created: 2026-12-02T20:56:42Z
 +++
 
@@ -15652,6 +15652,25 @@ The Signed Distance Fields slide shows spheres (metaballs), a rounded box with a
 
 ## Proposed fix (per schwa)
 Show more shape types on the slide.
+
+---
+
+## 689: Keynote lighting changes a lot from slide to slide
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo,effort:m
+created: 2026-12-02T20:57:26Z
++++
+
+Each keynote slide sets up its own lights, so brightness, color and direction change noticeably as the deck moves between slides, including between slides that do not need different lighting. The deck looks less consistent than it should.
+
+Some slides need their own lighting (for example Lights, Many Lights, Shadows, Fog, Bloom, Subsurface).
+
+## Proposed fix (per schwa)
+Unify the lighting across slides as much as possible, and keep slide-specific lighting only where the slide's subject needs it.
 
 ---
 
