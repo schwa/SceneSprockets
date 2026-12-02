@@ -15737,6 +15737,40 @@ Update GoldenImage to 0.1.9 or newer, and use its background support for golden 
 
 ---
 
+## 692: Keynote Scene Graph slide's planets are plain colored spheres
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo, effort:s
+created: 2026-12-02T23:42:24Z
++++
+
+The Scene Graph slide's sun, planets and moon use flat Blinn-Phong colors, so the solar system looks plain.
+
+## Proposed fix (per schwa)
+Use textures for the planets.
+
+---
+
+## 693: Keynote MaterialX slide has no animated material
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo,area:materials,effort:m
+created: 2026-12-02T23:49:30Z
++++
+
+The MaterialX slide shows static materials (gold, car paint, jade, and node-graph examples like brick, marble and brass). Nothing shows that a MaterialX node graph's inputs can change at run time.
+
+## Proposed fix (per schwa)
+Show a node-graph MaterialX material with an animated parameter, for example a blend between two materials.
+
+---
+
 ## Milestone M1: Correctness
 
 +++

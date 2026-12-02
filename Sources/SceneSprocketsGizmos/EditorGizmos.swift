@@ -22,8 +22,14 @@ public enum EditorGizmos {
         public static let grid = Self(rawValue: 1 << 0)
         /// Red X, green Y and blue Z axes from the origin.
         public static let axes = Self(rawValue: 1 << 1)
-        /// Line icons for light and camera nodes, the same size on screen at any distance.
-        public static let lightsAndCameras = Self(rawValue: 1 << 2)
+        /// Line icons for light nodes, the same size on screen at any distance.
+        public static let lights = Self(rawValue: 1 << 2)
+        /// Line icons for camera nodes, the same size on screen at any distance.
+        public static let cameras = Self(rawValue: 1 << 5)
+        /// A circle on the XZ plane around each point light with a finite range, the size of the range.
+        public static let lightRanges = Self(rawValue: 1 << 6)
+        /// Line icons for light and camera nodes, with point light ranges.
+        public static let lightsAndCameras: Self = [.lights, .lightRanges, .cameras]
         /// The world bounding boxes of the selected nodes and their subtrees.
         public static let bounds = Self(rawValue: 1 << 3)
         /// The curves of nodes with a `SceneGraph.Node.path` (#607). Clicking one picks its node.
@@ -81,12 +87,14 @@ public enum EditorGizmos {
             result.append(Shape(node: nil, lines: [transform([.zero, [0, length, 0]], by: gridTransform)], color: [0.2, 1, 0.2, 1], isOverlay: false))
             result.append(Shape(node: nil, lines: [transform([.zero, [0, 0, length]], by: gridTransform)], color: [0.3, 0.5, 1, 1], isOverlay: false))
         }
-        if options.contains(.lightsAndCameras) {
-            let aspect = viewport.viewSize.y > 0 ? viewport.viewSize.x / viewport.viewSize.y : 1
+        if options.contains(.lights) {
             for entry in sceneGraph.lightNodes() {
                 let length = iconSize * viewport.worldSizeOfPoint(at: entry.worldTransform.columns.3.xyz)
-                result.append(Shape(node: entry.node, lines: lightLines(entry.light, length: length).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : iconColor, isOverlay: true))
+                result.append(Shape(node: entry.node, lines: lightLines(entry.light, length: length, showsRange: options.contains(.lightRanges)).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : iconColor, isOverlay: true))
             }
+        }
+        if options.contains(.cameras) {
+            let aspect = viewport.viewSize.y > 0 ? viewport.viewSize.x / viewport.viewSize.y : 1
             for entry in sceneGraph.cameraNodes() {
                 let length = iconSize * viewport.worldSizeOfPoint(at: entry.worldTransform.columns.3.xyz)
                 result.append(Shape(node: entry.node, lines: cameraLines(entry.camera, length: length, aspect: aspect).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : iconColor, isOverlay: true))
@@ -186,7 +194,7 @@ public enum EditorGizmos {
     }
 
     // Local space: lights and cameras face -Z.
-    static func lightLines(_ light: Light, length: Float) -> [[SIMD3<Float>]] {
+    static func lightLines(_ light: Light, length: Float, showsRange: Bool = true) -> [[SIMD3<Float>]] {
         switch light.type {
         case .directional:
             let head = length * 0.25
@@ -208,7 +216,7 @@ public enum EditorGizmos {
         case .point:
             let radius = length * 0.25
             var lines = [circle(radius: radius, z: 0), circle(radius: radius, z: 0).map { [$0.x, $0.z, $0.y] }, circle(radius: radius, z: 0).map { [$0.z, $0.y, $0.x] }]
-            if light.range.isFinite {
+            if showsRange, light.range.isFinite {
                 lines.append(circle(radius: light.range, z: 0).map { [$0.x, $0.z, $0.y] })
             }
             return lines

@@ -895,9 +895,12 @@ public final class KeynoteDemo: DemoScene {
     }
 
     // Editor gizmos on the Gizmos slide (#406, #617), with the grid and axes at the slide's origin.
+    // Slides about lights and shadows show light icons, so the viewer can see where each light is.
+    private static let lightIconTitles: Set<String> = ["Lights", "Category Masks", "Many Lights", "Shadows", "Shadow Settings", "Fog"]
+
     private func applyEditorGizmos() {
         let shows = currentTitle == "Gizmos" && self[flag: "Editor Gizmos"]
-        editorGizmos = shows ? [.grid, .axes, .lightsAndCameras, .bounds] : []
+        editorGizmos = shows ? [.grid, .axes, .lightsAndCameras, .bounds] : Self.lightIconTitles.contains(currentTitle) ? [.lights] : []
         if shows, let index = Self.titles.firstIndex(of: "Gizmos"), slides.indices.contains(index) {
             // Half size and set back, so the grid stays behind the code panel's line of sight.
             editorGridTransform = slides[index].worldTransform * Transform3D(translation: [0, 0, -3], scale: [0.5, 0.5, 0.5]).matrix
@@ -1241,15 +1244,15 @@ public final class KeynoteDemo: DemoScene {
         let title = Self.titles[index]
         if title == "Many Lights" {
             let count = Int((values["Swarm Size"] ?? 300).rounded())
-            return "\(count) point lights. The lights are sorted into a grid of view clusters, and each pixel shades only the lights in its cluster."
+            return "\(count) point lights. Each pixel only computes the few lights near it, which keeps this fast."
         }
         guard title == "Instancing" else {
             return Self.summaries[title]
         }
         let size = Int((values["Crate Grid"] ?? Float(Self.crateGridSize)).rounded())
         let isInstanced = values["Explicit Instancing"].map { $0 != 0 } ?? false
-        let how = isInstanced ? "three instancedMesh nodes, one per color" : "three instanced draw calls, one per color"
-        return "\(size * size) crates with the same mesh draw as \(how). Crates outside the view are culled."
+        let how = isInstanced ? "3 instancedMesh nodes" : "3 draw calls"
+        return "\(size * size) crates in \(how): copies of one mesh are drawn together."
     }
 
     private func toggleVideo() {

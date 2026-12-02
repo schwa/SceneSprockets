@@ -32,6 +32,17 @@ struct EditorGizmosTests {
         #expect(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .axes).count == 3)
         let icons = EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .lightsAndCameras)
         #expect(icons.count == 2 && icons.allSatisfy(\.isOverlay))
+        // Lights and cameras can be shown on their own. The range circle of a point light is a separate option.
+        let rangedRoot = SceneGraph.Node()
+        var ranged = Light.point(intensity: 1)
+        ranged.range = 5
+        rangedRoot.addChild(.light(ranged))
+        let rangedGraph = SceneGraph(root: rangedRoot)
+        let withoutRange = try #require(EditorGizmos.shapes(sceneGraph: rangedGraph, viewport: viewport, options: .lights).first)
+        let withRange = try #require(EditorGizmos.shapes(sceneGraph: rangedGraph, viewport: viewport, options: [.lights, .lightRanges]).first)
+        #expect(withRange.lines.count == withoutRange.lines.count + 1)
+        #expect(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .lights).map { $0.node === light } == [true])
+        #expect(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .cameras).map { $0.node === light } == [false])
         // Bounds only for selected nodes, in world space around the box.
         #expect(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .bounds).isEmpty)
         let bounds = try #require(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .bounds, selected: [box.id]).first)
