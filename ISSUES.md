@@ -15548,11 +15548,12 @@ Goal: the keynote deck shows every feature the standalone demos (SceneKit Featur
 ## 683: Keynote Video Textures slide uses a weak video
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:54:45Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 The keynote's Video Textures slide plays AppleEventVideo.mp4 (DemoAssets). The video does not show off video textures well.
@@ -15565,11 +15566,12 @@ Use a better video.
 ## 684: Keynote Gizmos slide's ceiling circle shows on neighbouring slides during transitions
 
 +++
-status: new
+status: open
 priority: low
 kind: bug
 labels: area:demo, effort:s
 created: 2026-12-02T20:54:45Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 The keynote's Gizmos slide has a circle on its "ceiling". While the camera flies to or from that slide, the circle is visible over the neighbouring slides.
@@ -15589,11 +15591,12 @@ Do not show the circle until the transition into the slide has finished, and hid
 ## 685: Keynote slide descriptions leave out concrete details
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:55:49Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave out details that make a slide's point, for example how many lights the Many Lights slide is drawing.
@@ -15605,11 +15608,12 @@ The one-sentence slide descriptions (KeynoteSummaries) are generic. They leave o
 ## 686: Keynote Performance slide is named for the wrong thing and shows its stats as an in-scene subtitle
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:55:49Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 The keynote's Performance slide shows instancing ("464 crates, 3 draw calls"), but its title is "Performance". The crate and draw-call counts are drawn as a subtitle in the scene instead of in the slide's description.
@@ -15622,11 +15626,12 @@ Rename the slide to "Instancing", remove the in-scene subtitle, and put its info
 ## 687: Keynote slide descriptions use AI-sounding phrasing
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:56:24Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 Some slide descriptions read like AI-generated marketing copy, for example "a single modifier" / "with one view modifier" in KeynoteSummaries. The descriptions (KeynoteSummaries) and speaker notes should be plain, direct technical English.
@@ -15641,11 +15646,12 @@ Rewrite all slide descriptions with the simple-english skill (ASD-STE100 Simplif
 ## 688: Keynote Signed Distance Fields slide shows few shape types
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 created: 2026-12-02T20:56:42Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 The Signed Distance Fields slide shows spheres (metaballs), a rounded box with a sphere cut out, a two-sphere lens and a capsule chain. It does not show the range of shapes and operations signed distance fields can make, so the slide looks plain.
@@ -15658,11 +15664,12 @@ Show more shape types on the slide.
 ## 689: Keynote lighting changes a lot from slide to slide
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
-labels: area:demo,effort:m
+labels: area:demo, effort:m
 created: 2026-12-02T20:57:26Z
+updated: 2026-12-02T20:57:46Z
 +++
 
 Each keynote slide sets up its own lights, so brightness, color and direction change noticeably as the deck moves between slides, including between slides that do not need different lighting. The deck looks less consistent than it should.
