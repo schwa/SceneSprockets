@@ -1,5 +1,5 @@
 {
-  "originHash" : "550c447af47c06f3da9732b19e6d291232ae58c3eb976aec0ae0cddb0410fe51",
+  "originHash" : "59a56d1ef7065e2ad0a4d704f4c534fc3fe6d0a598be877aaae3470085c8e3fa",
   "pins" : [
     {
       "identity" : "basisuniversalmetal",
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/schwa/MetalSprocketsParticles",
       "state" : {
-        "revision" : "7e5280520f7ee9c7b0f7868a4019cade884435ca",
-        "version" : "0.2.0"
+        "revision" : "8e2153072fa4cc97550af952c4fa96ad174f68a9",
+        "version" : "0.2.1"
       }
     },
     {
