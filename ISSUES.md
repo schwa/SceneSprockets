@@ -15853,11 +15853,12 @@ EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are stati
 ## 698: Spot light gizmo icon is much larger than other light icons
 
 +++
-status: new
+status: open
 priority: low
 kind: bug
 labels: area:ui, effort:xs
 created: 2026-12-03T00:22:06Z
+updated: 2026-12-03T00:26:57Z
 +++
 
 In EditorGizmos.lightLines, a spot light's cone icon is 2 × iconSize long (about 96 points on screen, shorter only when the light's range is smaller), while a point light's icon has a radius of 0.25 × iconSize (about 12 points) and a directional light's arrow is 1 × iconSize (about 48 points). A spot icon is about eight times the size of a point light icon. On the keynote's Shadows slide (golden keynote-shadows-spot) the two spot cones cover much of the slide.
