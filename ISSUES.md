@@ -15815,7 +15815,7 @@ Do not call them cars.
 status: new
 priority: low
 kind: feature
-labels: area:ui,effort:m
+labels: area:ui, effort:m
 created: 2026-12-03T00:00:20Z
 +++
 
@@ -15823,6 +15823,20 @@ EditorGizmos draws the grid, axes, light and camera icons, bounds and paths, but
 
 ## Proposed fix (per schwa)
 Render skeleton gizmos.
+
+---
+
+## 697: Editor gizmo icon size and grid size are fixed
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:ui,effort:s
+created: 2026-12-03T00:12:31Z
++++
+
+EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are static constants, so callers cannot change how big light and camera icons are or how large and fine the grid is. On the keynote's light slides, the spot light's cone icon is large compared with the slide, and there is no way to make it smaller. TransformGizmo already has a settable size (default 110 points).
 
 ---
 
