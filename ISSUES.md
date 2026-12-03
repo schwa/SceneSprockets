@@ -15725,11 +15725,12 @@ Actual: back faces blend in index order over the front faces.
 ## 691: Golden images of transparent renders are compared without a background
 
 +++
-status: new
+status: open
 priority: low
 kind: task
 labels: area:build, effort:s
 created: 2026-12-02T21:36:44Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 The keynote goldens now have a transparent background (#677), because the keynote clears to alpha 0 and draws its gradient in SwiftUI. The golden PNGs store that transparency, so they are hard to review (viewers show white or a checkerboard) and the comparison ignores how the image looks over a background. The package uses GoldenImage 0.1.7.
@@ -15742,11 +15743,12 @@ Update GoldenImage to 0.1.9 or newer, and use its background support for golden 
 ## 692: Keynote Scene Graph slide's planets are plain colored spheres
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T23:42:24Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 The Scene Graph slide's sun, planets and moon use flat Blinn-Phong colors, so the solar system looks plain.
@@ -15759,11 +15761,12 @@ Use textures for the planets.
 ## 693: Keynote MaterialX slide has no animated material
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, area:materials, effort:m
 created: 2026-12-02T23:49:30Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 The MaterialX slide shows static materials (gold, car paint, jade, and node-graph examples like brick, marble and brass). Nothing shows that a MaterialX node graph's inputs can change at run time.
@@ -15776,11 +15779,12 @@ Show a node-graph MaterialX material with an animated parameter, for example a b
 ## 694: Keynote has no slide on PBR texture maps
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 created: 2026-12-03T00:00:05Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 The keynote never shows which texture maps a PBR material can use. PBRMaterial has texture slots for base color, metallic-roughness, normal, occlusion and emissive, plus glTF extension maps (transmission, thickness, specular, specular color, iridescence, iridescence thickness, anisotropy, sheen color, sheen roughness, clear coat, clear coat roughness, clear coat normal, diffuse transmission). The Materials slide shows flat-colored PBR materials, and the dice tray is the only textured PBR material in the deck.
@@ -15795,11 +15799,12 @@ Related: #664 (hypbr materials) could supply the textures.
 ## 695: Keynote Paths slide calls its markers cars
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:demo, effort:xs
 created: 2026-12-03T00:00:14Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 On the Paths slide, the objects that follow the track are a box with a cone on the front. They do not look like cars, but the slide calls them cars everywhere the viewer sees it: the caption ("The cars stay on the track as it turns."), the speaker notes, the code sample (`car.constraints = ...`) and the "Car Speed" control.
@@ -15812,11 +15817,12 @@ Do not call them cars.
 ## 696: Editor gizmos cannot show skeletons
 
 +++
-status: new
+status: open
 priority: low
 kind: feature
 labels: area:ui, effort:m
 created: 2026-12-03T00:00:20Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 EditorGizmos draws the grid, axes, light and camera icons, bounds and paths, but nothing for skinned meshes. There is no way to see a skeleton's joints and bones, for example the tube's skeleton on the keynote's Deformation slide or the fox on the Mesh Emitters slide.
@@ -15829,12 +15835,12 @@ Render skeleton gizmos.
 ## 697: Editor gizmo sizes and colors are fixed
 
 +++
-status: new
+status: open
 priority: low
 kind: enhancement
 labels: area:ui, effort:s
 created: 2026-12-03T00:12:31Z
-updated: 2026-12-03T00:12:57Z
+updated: 2026-12-03T00:13:34Z
 +++
 
 EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are static constants, and so are its colors (gridColor, iconColor, selectedColor, pathColor; the axes are hard-coded red, green and blue). Callers cannot change how big light and camera icons are, how large and fine the grid is, or what color anything is drawn in. Light icons cannot take the color of their light, for example (useful on the keynote's Category Masks slide, where a white and a red light look the same). On the keynote's light slides, the spot light's cone icon is also large compared with the slide. TransformGizmo already has a settable size (default 110 points).
