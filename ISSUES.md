@@ -15798,7 +15798,7 @@ Related: #664 (hypbr materials) could supply the textures.
 status: new
 priority: low
 kind: enhancement
-labels: area:demo,effort:xs
+labels: area:demo, effort:xs
 created: 2026-12-03T00:00:14Z
 +++
 
@@ -15806,6 +15806,23 @@ On the Paths slide, the objects that follow the track are a box with a cone on t
 
 ## Proposed fix (per schwa)
 Do not call them cars.
+
+---
+
+## 696: Editor gizmos cannot show skeletons
+
++++
+status: new
+priority: low
+kind: feature
+labels: area:ui,effort:m
+created: 2026-12-03T00:00:20Z
++++
+
+EditorGizmos draws the grid, axes, light and camera icons, bounds and paths, but nothing for skinned meshes. There is no way to see a skeleton's joints and bones, for example the tube's skeleton on the keynote's Deformation slide or the fox on the Mesh Emitters slide.
+
+## Proposed fix (per schwa)
+Render skeleton gizmos.
 
 ---
 
