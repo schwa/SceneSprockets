@@ -15744,18 +15744,21 @@ Update GoldenImage to 0.1.9 or newer, and use its background support for golden 
 ## 692: Keynote Scene Graph slide's planets are plain colored spheres
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T23:42:24Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T02:25:22Z
+closed: 2026-12-03T02:25:22Z
 +++
 
 The Scene Graph slide's sun, planets and moon use flat Blinn-Phong colors, so the solar system looks plain.
 
 ## Proposed fix (per schwa)
 Use textures for the planets.
+
+- `2026-12-03T02:25:22Z`: Planets and moon use generated textures (PlanetTextures: rocky, oceanic, banded, moon) from noise on the sphere, cached once per kind.
 
 ---
 

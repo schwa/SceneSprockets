@@ -1999,20 +1999,31 @@ public final class KeynoteDemo: DemoScene {
             PBRSceneMaterial(baseColor: color, metallic: metallic, roughness: roughness)
         }
         let pathMaterial = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0), shininess: 1, emission: .color([0.25, 0.27, 0.35]), renderState: MaterialRenderState(fillMode: .lines))
-        // (radius, size, period, color, roughness)
-        let planets: [(Float, Float, Float, SIMD3<Float>, Float)] = [(1.6, 0.18, 5, [0.75, 0.45, 0.3], 0.9), (3.2, 0.4, 8, [0.3, 0.55, 1], 0.35), (4.3, 0.3, 13, [0.9, 0.78, 0.55], 0.6)]
-        for (index, (radius, size, period, color, roughness)) in planets.enumerated() {
+        // Generated surfaces (#692), with a flat color if a texture cannot be made.
+        func surface(_ kind: PlanetTextures.Kind, fallback: SIMD3<Float>, shininess: Float) -> any SceneMaterial {
+            guard let texture = PlanetTextures.texture(kind, device: demoDevice) else {
+                return BlinnPhongSceneMaterial.plastic(fallback, shininess: shininess)
+            }
+            return BlinnPhongSceneMaterial(ambient: .texture(texture, tint: [0.15, 0.15, 0.15]), diffuse: .texture(texture), specular: .color(0.15), shininess: shininess)
+        }
+        // (radius, size, period, surface)
+        let planets: [(Float, Float, Float, any SceneMaterial)] = [
+            (1.6, 0.18, 5, surface(.rocky, fallback: [0.75, 0.45, 0.3], shininess: 4)),
+            (3.2, 0.4, 8, surface(.oceanic, fallback: [0.3, 0.55, 1], shininess: 32)),
+            (4.3, 0.3, 13, surface(.banded, fallback: [0.9, 0.78, 0.55], shininess: 8))
+        ]
+        for (index, (radius, size, period, material)) in planets.enumerated() {
             orbitPaths.append(sun.addChild(SceneGraph.Node(label: "Orbit Path", shape: .torus(ringRadius: radius, pipeRadius: 0.004), material: pathMaterial)))
             // Parented to the sun, as the code panel shows; the sun does not turn, so only the orbit spins the planet.
             let orbit = sun.addChild(SceneGraph.Node(label: "Planet Orbit", transform: .init(rotation: simd_quatf(angle: Float(index) * 2.1, axis: [0, 1, 0]))))
             orbit.run(.repeatForever(.rotate(by: .pi * 2, around: [0, 1, 0], duration: period)))
-            let planet = orbit.addChild(SceneGraph.Node(label: "Planet", shape: .sphere(radius: size), material: pbr(color, roughness: roughness), transform: .init(translation: [radius, 0, 0])))
+            let planet = orbit.addChild(SceneGraph.Node(label: "Planet", shape: .sphere(radius: size), material: material, transform: .init(translation: [radius, 0, 0])))
             planet.run(.repeatForever(.rotate(by: .pi * 2, around: [0, 1, 0], duration: 3)))
             switch index {
             case 1:
                 let moonOrbit = planet.addChild(SceneGraph.Node(label: "Moon Orbit"))
                 moonOrbit.run(.repeatForever(.rotate(by: .pi * 2, around: [0, 1, 0], duration: 2)))
-                moonOrbit.addChild(SceneGraph.Node(label: "Moon", shape: .sphere(radius: 0.1), material: pbr([0.8, 0.8, 0.82], roughness: 0.8), transform: .init(translation: [0.7, 0, 0])))
+                moonOrbit.addChild(SceneGraph.Node(label: "Moon", shape: .sphere(radius: 0.1), material: surface(.moon, fallback: [0.8, 0.8, 0.82], shininess: 4), transform: .init(translation: [0.7, 0, 0])))
             case 2:
                 // The ring is a child of the planet: it tilts and spins with it.
                 let ring = planet.addChild(SceneGraph.Node(label: "Ring", shape: .torus(ringRadius: 0.58, pipeRadius: 0.06), material: pbr([0.85, 0.75, 0.6], metallic: 0.3, roughness: 0.4), transform: .init(rotation: simd_quatf(angle: 0.35, axis: [0, 0, 1]))))

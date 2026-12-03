@@ -59,6 +59,8 @@ struct GoldenImageTests {
         // #688: constructive solid geometry and a molecule from the same primitives.
         Case(name: "keynote-sdf-drilled-cube", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 4], frames: 30, slide: "Signed Distance Fields"),
         Case(name: "keynote-sdf-molecule", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 5], frames: 30, slide: "Signed Distance Fields"),
+        // #692: textured planets.
+        Case(name: "keynote-scene-graph", demo: "keynote", values: ["Orbit Speed": 0], frames: 30, slide: "Scene Graph"),
         // #678: a red light that lights only group B.
         Case(name: "keynote-category-masks", demo: "keynote", frames: 30, slide: "Category Masks"),
         // #649: neon shapes through the HDR path and bloom.
