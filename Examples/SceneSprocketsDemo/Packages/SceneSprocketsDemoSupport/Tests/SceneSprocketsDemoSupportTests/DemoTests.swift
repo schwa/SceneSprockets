@@ -265,7 +265,7 @@ func fogSlideShowsVolumetricFog() throws {
     #expect(keynote.sceneGraph.fog == nil)
 }
 
-// #612: the Paths slide's cars stay on the turning track's path and move along it.
+// #612: the Paths slide's arrows stay on the turning track's path and move along it.
 @Test
 @MainActor
 func pathsSlideCarsFollowTheTrack() throws {
@@ -273,9 +273,9 @@ func pathsSlideCarsFollowTheTrack() throws {
     let nodes = keynote.sceneGraph.nodesWithWorldTransforms().map(\.node)
     let track = try #require(nodes.first { $0.label == "Track" })
     let path = try #require(track.path)
-    let car = try #require(nodes.first { $0.label == "Car" })
+    let arrow = try #require(nodes.first { $0.label == "Arrow" })
     func onPath() -> Bool {
-        let local = (track.worldTransform.inverse * SIMD4(car.worldTransform.columns.3.xyz, 1)).xyz
+        let local = (track.worldTransform.inverse * SIMD4(arrow.worldTransform.columns.3.xyz, 1)).xyz
         return (0 ..< 400).contains { simd_distance(path.position(at: Float($0) / 400), local) < 0.05 }
     }
     var positions: [SIMD3<Float>] = []
@@ -283,10 +283,10 @@ func pathsSlideCarsFollowTheTrack() throws {
         keynote.update(time: Float(frame) / 60, deltaTime: 1.0 / 60)
         keynote.sceneGraph.advanceActions(by: 1.0 / 60)
         keynote.sceneGraph.applyConstraints(pointOfView: matrix_identity_float4x4)
-        #expect(onPath(), "car left the track at frame \(frame)")
-        positions.append(car.worldTransform.columns.3.xyz)
+        #expect(onPath(), "arrow left the track at frame \(frame)")
+        positions.append(arrow.worldTransform.columns.3.xyz)
     }
-    #expect(simd_distance(positions[0], positions[29]) > 0.2, "the car did not move")
+    #expect(simd_distance(positions[0], positions[29]) > 0.2, "the arrow did not move")
 }
 
 // #628: the Many Lights slide looks the same with clustered lighting as with every light; overfull clusters used to

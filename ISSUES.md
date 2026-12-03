@@ -15800,18 +15800,21 @@ Related: #664 (hypbr materials) could supply the textures.
 ## 695: Keynote Paths slide calls its markers cars
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:xs
 created: 2026-12-03T00:00:14Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T00:39:42Z
+closed: 2026-12-03T00:39:42Z
 +++
 
 On the Paths slide, the objects that follow the track are a box with a cone on the front. They do not look like cars, but the slide calls them cars everywhere the viewer sees it: the caption ("The cars stay on the track as it turns."), the speaker notes, the code sample (`car.constraints = ...`) and the "Car Speed" control.
 
 ## Proposed fix (per schwa)
 Do not call them cars.
+
+- `2026-12-03T00:39:42Z`: Renamed to arrows in the caption, speaker notes, code sample, Arrow Speed control and node labels.
 
 ---
 

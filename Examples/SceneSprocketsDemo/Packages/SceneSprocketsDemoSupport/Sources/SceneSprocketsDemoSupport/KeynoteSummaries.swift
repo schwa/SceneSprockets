@@ -28,7 +28,7 @@ extension KeynoteDemo {
         "Actions": "Move, rotate, scale, and fade nodes over time.",
         "Implicit Animation": "Change a property and it animates to the new value.",
         "Constraints": "Rules that keep nodes in relation, like the cones always pointing at the ball.",
-        "Paths": "Nodes follow smooth curves. The cars stay on the track as it turns.",
+        "Paths": "Nodes follow smooth curves. The arrows stay on the track as it turns.",
         "Animation Blending": "Two animations mixed together by weight.",
         "Deformation": "Meshes that change shape: blended target shapes on the left, a bending skeleton on the right.",
         "Particles": "Thousands of small sprites simulated on the GPU.",

@@ -175,7 +175,7 @@ public final class KeynoteDemo: DemoScene {
     private var lookAtCones: [(node: SceneGraph.Node, constraint: SceneGraph.Constraint)] = []
     // The Paths slide (#612).
     private var trackNode: SceneGraph.Node?
-    private var cars: [(node: SceneGraph.Node, fraction: Float)] = []
+    private var arrows: [(node: SceneGraph.Node, fraction: Float)] = []
     private var slideEmitters: [String: (node: SceneGraph.Node, system: SceneParticleSystem)] = [:]
     private var crateGrid: SceneGraph.Node?
     // The Lights slide's ambient light node (#616).
@@ -444,8 +444,8 @@ public final class KeynoteDemo: DemoScene {
         """,
         "Paths": """
         • A node's path is a smooth curve (Catmull-Rom) through points, in the node's own space.
-        • The followPath constraint keeps each car at a fraction along it, facing the way it goes.
-        • The whole track turns and tilts. The path and the cars on it move with the node of the track.
+        • The followPath constraint keeps each arrow at a fraction along it, facing the way it goes.
+        • The whole track turns and tilts. The path and the arrows on it move with the node of the track.
         • The ball runs an Action.follow along a curve given in code.
         """,
         "Animation Blending": """
@@ -627,7 +627,7 @@ public final class KeynoteDemo: DemoScene {
         case "Constraints":
             [.toggle("Look At", default: true), .slider("Ball Speed", 0...3, default: 1)]
         case "Paths":
-            [.slider("Car Speed", 0...3, default: 1), .slider("Track Spin", 0...3, default: 1)]
+            [.slider("Arrow Speed", 0...3, default: 1), .slider("Track Spin", 0...3, default: 1)]
         case "Animation Blending":
             [.toggle("Auto Blend", default: true), .slider("Blend", 0...1, default: 0.5), .slider("Clip Speed", 0...3, default: 1)]
         case "Deformation":
@@ -1383,7 +1383,7 @@ public final class KeynoteDemo: DemoScene {
             pathsSlide(slide)
             addCode("""
             track.path = SceneGraph.Spline(points: points, isClosed: true)
-            car.constraints = [.followPath(track, fraction: 0.25, orientsToPath: true)]
+            arrow.constraints = [.followPath(track, fraction: 0.25, orientsToPath: true)]
             ball.run(.follow(arc, duration: 3, orientsToPath: false))
             """, to: slide)
         case "Opacity & Fades":
@@ -2206,7 +2206,7 @@ public final class KeynoteDemo: DemoScene {
         }
     }
 
-    // A closed track with cars kept on it by followPath constraints, and a ball on an Action.follow arc (#612).
+    // A closed track with arrows kept on it by followPath constraints, and a ball on an Action.follow arc (#612).
     private func pathsSlide(_ slide: SceneGraph.Node) {
         addStandardLighting(to: slide)
         // Tilted toward the camera so the loop reads as a loop; the inner node turns it about its own up axis.
@@ -2223,15 +2223,15 @@ public final class KeynoteDemo: DemoScene {
             track.addChild(SceneGraph.Node(label: "Track Dot", shape: .sphere(radius: 0.04), material: dot, transform: .init(translation: spline.position(at: Float(index) / 90))))
         }
         let colors: [SIMD3<Float>] = [[0.95, 0.35, 0.3], [0.95, 0.8, 0.25], [0.35, 0.85, 0.45], [0.75, 0.45, 0.95]]
-        cars = colors.enumerated().map { index, color in
-            let car = slide.addChild(SceneGraph.Node(label: "Car"))
+        arrows = colors.enumerated().map { index, color in
+            let arrow = slide.addChild(SceneGraph.Node(label: "Arrow"))
             let paint = BlinnPhongSceneMaterial.plastic(color, shininess: 48)
-            car.addChild(SceneGraph.Node(shape: .box(width: 0.32, height: 0.22, length: 0.6), material: paint))
+            arrow.addChild(SceneGraph.Node(shape: .box(width: 0.32, height: 0.22, length: 0.6), material: paint))
             // The nose points along -Z, the direction of travel.
-            car.addChild(SceneGraph.Node(shape: .cone(bottomRadius: 0.14, height: 0.3), material: paint, transform: .init(translation: [0, 0, -0.42], rotation: simd_quatf(angle: -.pi / 2, axis: [1, 0, 0]))))
+            arrow.addChild(SceneGraph.Node(shape: .cone(bottomRadius: 0.14, height: 0.3), material: paint, transform: .init(translation: [0, 0, -0.42], rotation: simd_quatf(angle: -.pi / 2, axis: [1, 0, 0]))))
             let fraction = Float(index) / Float(colors.count)
-            car.constraints = [.followPath(track, fraction: fraction, orientsToPath: true)]
-            return (car, fraction)
+            arrow.constraints = [.followPath(track, fraction: fraction, orientsToPath: true)]
+            return (arrow, fraction)
         }
         // An open arc above the track, given in the slide's space.
         let arc = SceneGraph.Spline(points: [[-3, 3, -1], [-1.5, 3.6, -1], [0, 3.2, -1], [1.5, 3.6, -1], [3, 3, -1]])
@@ -2239,17 +2239,17 @@ public final class KeynoteDemo: DemoScene {
         ball.run(.repeatForever(.sequence([.follow(arc, duration: 3), .follow(arc.reversed, duration: 3)])))
     }
 
-    // Moves each car along the track by changing its constraint's fraction.
+    // Moves each arrow along the track by changing its constraint's fraction.
     private func updateCars(deltaTime: Float) {
         guard let trackNode else {
             return
         }
         trackNode.actionSpeed = self[value: "Track Spin"]
         // About 6 seconds per lap at speed 1.
-        let step = deltaTime * self[value: "Car Speed"] / 6
-        for index in cars.indices {
-            cars[index].fraction = (cars[index].fraction + step).truncatingRemainder(dividingBy: 1)
-            cars[index].node.constraints = [.followPath(trackNode, fraction: cars[index].fraction, orientsToPath: true)]
+        let step = deltaTime * self[value: "Arrow Speed"] / 6
+        for index in arrows.indices {
+            arrows[index].fraction = (arrows[index].fraction + step).truncatingRemainder(dividingBy: 1)
+            arrows[index].node.constraints = [.followPath(trackNode, fraction: arrows[index].fraction, orientsToPath: true)]
         }
     }
 
