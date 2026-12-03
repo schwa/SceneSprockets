@@ -15846,6 +15846,26 @@ updated: 2026-12-03T00:13:34Z
 EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are static constants, and so are its colors (gridColor, iconColor, selectedColor, pathColor; the axes are hard-coded red, green and blue). Callers cannot change how big light and camera icons are, how large and fine the grid is, or what color anything is drawn in. Light icons cannot take the color of their light, for example (useful on the keynote's Category Masks slide, where a white and a red light look the same). On the keynote's light slides, the spot light's cone icon is also large compared with the slide. TransformGizmo already has a settable size (default 110 points).
 
 - `2026-12-03T00:21:16Z`: The Shadows slide now has two spot-capable lights; their cone icons cover much of the slide (see golden keynote-shadows-spot). Left as is for now, pending icon size control.
+- `2026-12-03T00:22:06Z`: Related: #698 (spot icon out of scale with the other light icons).
+
+---
+
+## 698: Spot light gizmo icon is much larger than other light icons
+
++++
+status: new
+priority: low
+kind: bug
+labels: area:ui, effort:xs
+created: 2026-12-03T00:22:06Z
++++
+
+In EditorGizmos.lightLines, a spot light's cone icon is 2 × iconSize long (about 96 points on screen, shorter only when the light's range is smaller), while a point light's icon has a radius of 0.25 × iconSize (about 12 points) and a directional light's arrow is 1 × iconSize (about 48 points). A spot icon is about eight times the size of a point light icon. On the keynote's Shadows slide (golden keynote-shadows-spot) the two spot cones cover much of the slide.
+
+## Proposed fix
+Shorten the spot cone to about 0.5 × iconSize so it matches the other icons.
+
+Related: #697 (configurable gizmo sizes).
 
 ---
 
