@@ -15739,6 +15739,9 @@ The keynote goldens now have a transparent background (#677), because the keynot
 ## Proposed fix (per schwa)
 Update GoldenImage to 0.1.9 or newer, and use its background support for golden images of renders with a transparent background.
 
+- `2026-12-03T03:05:05Z`: Tried 2026-12-02. GoldenImage 0.1.9 (with or without a background) fails the keynote goldens that have semi-transparent pixels (light icon lines, particle haze): keynote-category-masks, keynote-shadow-settings, keynote-shadows-spot, keynote-particles. It fails even against a golden freshly recorded from the same render, which ImageMagick reports as identical (PSNR 120). With .roundTripToDisk every golden fails, opaque ones too. So 0.1.9 composites an in-memory CGImage (premultipliedFirst, from DemoSnapshot.image) differently from the same image loaded from PNG. Reverted; the packages stay on 0.1.7.
+- `2026-12-03T03:05:05Z`: Question 1 (decision): GoldenImage 0.1.9 compares semi-transparent pixels differently for in-memory and PNG-loaded images; should this wait for a GoldenImage fix? Recommended: Yes: file the bug in GoldenImage, fix it there, then retry this with the fixed version
+
 ---
 
 ## 692: Keynote Scene Graph slide's planets are plain colored spheres
