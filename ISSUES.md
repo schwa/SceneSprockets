@@ -15165,6 +15165,8 @@ hypbr (https://github.com/wrong-nebula/hypbr, MIT, cloned at ~/Projects/Vendor/h
 
 Caveat: project is ~2 days old and changing quickly.
 
+- `2026-12-03T00:00:05Z`: Related: #694 (a keynote slide on PBR texture maps could use these materials).
+
 ---
 
 ## 665: SceneSprocketsMaterialX has its own MaterialX parser instead of using MetalSprocketsMaterialX
@@ -15760,7 +15762,7 @@ Use textures for the planets.
 status: new
 priority: low
 kind: enhancement
-labels: area:demo,area:materials,effort:m
+labels: area:demo, area:materials, effort:m
 created: 2026-12-02T23:49:30Z
 +++
 
@@ -15768,6 +15770,25 @@ The MaterialX slide shows static materials (gold, car paint, jade, and node-grap
 
 ## Proposed fix (per schwa)
 Show a node-graph MaterialX material with an animated parameter, for example a blend between two materials.
+
+---
+
+## 694: Keynote has no slide on PBR texture maps
+
++++
+status: new
+priority: low
+kind: enhancement
+labels: area:demo, effort:m
+created: 2026-12-03T00:00:05Z
++++
+
+The keynote never shows which texture maps a PBR material can use. PBRMaterial has texture slots for base color, metallic-roughness, normal, occlusion and emissive, plus glTF extension maps (transmission, thickness, specular, specular color, iridescence, iridescence thickness, anisotropy, sheen color, sheen roughness, clear coat, clear coat roughness, clear coat normal, diffuse transmission). The Materials slide shows flat-colored PBR materials, and the dice tray is the only textured PBR material in the deck.
+
+## Proposed fix (per schwa)
+Add a new slide that shows the various texture maps PBR materials can use.
+
+Related: #664 (hypbr materials) could supply the textures.
 
 ---
 
