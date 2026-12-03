@@ -7,8 +7,8 @@ import MetalSprocketsPBR
 import MetalSprocketsPBRShaders
 import SceneSprockets
 import SceneSprocketsBlinnPhong
-import SceneSprocketsPBR
 @testable import SceneSprocketsDemoSupport
+import SceneSprocketsPBR
 import SceneSprocketsPhysics
 import simd
 import SwiftMesh
@@ -16,7 +16,6 @@ import SwiftUI
 
 // Test scene: dice thrown into a wooden tray, with Jolt physics. Click, press Space, or wait to roll again.
 final class DiceDemo: DemoScene {
-
     private var physics: SceneGraphPhysicsWorld?
     private var dice: [SceneGraph.Node] = []
     private let diceHolder: SceneGraph.Node
@@ -206,5 +205,4 @@ final class DiceDemo: DemoScene {
     }
 
     private static var gearMeshes: [GearSpec: MetalMesh] = [:]
-
 }
