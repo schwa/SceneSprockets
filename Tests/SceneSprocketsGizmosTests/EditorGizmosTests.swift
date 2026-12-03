@@ -16,6 +16,17 @@ struct EditorGizmosTests {
         Viewport(cameraMatrix: LookAt(position: [0, 8, 8], target: .zero, up: [0, 1, 0]).cameraMatrix, camera: camera, viewSize: [200, 200], drawableSize: [200, 200])
     }
 
+    // #698: a spot light's icon is in scale with the other light icons, not several times longer.
+    @Test
+    func spotIconIsInScaleWithOtherLightIcons() {
+        func extent(_ light: Light) -> Float {
+            EditorGizmos.lightLines(light, length: 1, showsRange: false).flatMap(\.self).map { simd_length($0) }.max() ?? 0
+        }
+        let spot = extent(.spot(color: [1, 1, 1], intensity: 1, innerConeAngle: .pi / 8, outerConeAngle: .pi / 5))
+        let directional = extent(Light(type: .directional, color: [1, 1, 1], intensity: 1))
+        #expect(spot <= directional)
+    }
+
     @Test
     func shapesForEachOption() throws {
         let root = SceneGraph.Node()

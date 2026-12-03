@@ -15154,9 +15154,9 @@ Name it after the inventors (Heitz et al.) instead of the acronym, so readers kn
 status: open
 priority: low
 kind: feature
-labels: area:materials, effort:l
+labels: area:materials, effort:l, deferred
 created: 2026-11-23T14:42:16Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-03T00:30:39Z
 +++
 
 SceneSprockets has no source of realistic, seamless PBR materials for demos and lighting tests.
@@ -15340,9 +15340,9 @@ The keynote demo's slide titled "Stochastic" demonstrates stochastic transparenc
 status: open
 priority: low
 kind: task
-labels: research, area:renderer, effort:m
+labels: research, area:renderer, effort:m, deferred
 created: 2026-11-30T18:04:44Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-03T00:30:39Z
 +++
 
 Investigate https://github.com/dariopagliaricci/Metal-PathTracer-arm64 (MIT) as a reference for path tracing in SceneSprockets.
@@ -15357,9 +15357,9 @@ It is a standalone C++/ObjC++/Metal research renderer, not a library. Areas of i
 status: open
 priority: low
 kind: task
-labels: research, area:renderer, effort:m
+labels: research, area:renderer, effort:m, deferred
 created: 2026-11-30T18:09:26Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-03T00:30:39Z
 +++
 
 Source: https://ipotrick.github.io/site/blogs/practical-efficient-rendergraphs/
@@ -15387,9 +15387,10 @@ Outcome: a short write-up of which techniques fit, expected benefit, and follow-
 status: open
 priority: low
 kind: feature
-labels: area:renderer, effort:m, subtask
+labels: area:renderer, effort:m, subtask, deferred
 milestone: Rendering-2
 created: 2026-11-30T21:07:02Z
+updated: 2026-12-03T00:30:39Z
 +++
 
 Part of #45. Depends on #641.
@@ -15410,9 +15411,9 @@ Reference: [Real Cameras are Radiometric](https://arxiv.org/html/2611.25265v2)
 status: open
 priority: medium
 kind: task
-labels: area:build, effort:m
+labels: area:build, effort:m, deferred
 created: 2026-11-30T22:41:35Z
-updated: 2026-12-01T21:02:20Z
+updated: 2026-12-03T00:30:39Z
 +++
 
 A breaking MetalSprockets release (0.3.x to 0.4.x) has to be carried by hand through every package in the graph, in dependency order. Each step is easy to get wrong, and mistakes only show up in CI after a tag is pushed.
@@ -15853,12 +15854,13 @@ EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are stati
 ## 698: Spot light gizmo icon is much larger than other light icons
 
 +++
-status: open
+status: closed
 priority: low
 kind: bug
 labels: area:ui, effort:xs
 created: 2026-12-03T00:22:06Z
-updated: 2026-12-03T00:26:57Z
+updated: 2026-12-03T00:36:53Z
+closed: 2026-12-03T00:36:53Z
 +++
 
 In EditorGizmos.lightLines, a spot light's cone icon is 2 × iconSize long (about 96 points on screen, shorter only when the light's range is smaller), while a point light's icon has a radius of 0.25 × iconSize (about 12 points) and a directional light's arrow is 1 × iconSize (about 48 points). A spot icon is about eight times the size of a point light icon. On the keynote's Shadows slide (golden keynote-shadows-spot) the two spot cones cover much of the slide.
@@ -15867,6 +15869,8 @@ In EditorGizmos.lightLines, a spot light's cone icon is 2 × iconSize long (abou
 Shorten the spot cone to about 0.5 × iconSize so it matches the other icons.
 
 Related: #697 (configurable gizmo sizes).
+
+- `2026-12-03T00:36:53Z`: Spot cone icon is now 0.5 × iconSize long, like the other light icons.
 
 ---
 

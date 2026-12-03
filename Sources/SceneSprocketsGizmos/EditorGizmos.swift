@@ -221,7 +221,8 @@ public enum EditorGizmos {
             }
             return lines
         case .spot:
-            let depth = light.range.isFinite ? min(light.range, length * 2) : length * 2
+            // About as long as the other light icons (#698).
+            let depth = light.range.isFinite ? min(light.range, length * 0.5) : length * 0.5
             let outer = circle(radius: depth * tan(light.outerConeAngle), z: -depth)
             let inner = circle(radius: depth * tan(light.innerConeAngle), z: -depth)
             var lines = [outer, inner]
