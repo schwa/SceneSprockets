@@ -15882,6 +15882,24 @@ Related: #697 (configurable gizmo sizes).
 
 ---
 
+## 699: SceneSprocketsDemoSupport test run sometimes takes 15+ minutes instead of ~2
+
++++
+status: new
+priority: medium
+kind: bug
+labels: area:build,effort:m
+created: 2026-12-03T02:25:23Z
++++
+
+Running the SceneSprocketsDemoSupport tests (xcb test) usually takes about 140 s of test time. Three of the last six runs on 2026-12-02 ran past 15 minutes and were killed; rerunning the same code then passed in about 140 s.
+
+A sample of the stuck swiftpm-testing-helper (one thread at ~95% CPU after 16 minutes) showed the main thread in GoldenImageTests.matchesGolden → DemoSnapshot.render → KeynoteDemo.init, building slides (voxelsSlide → VoxelGrid.magicaVoxelModels, terrainSlide → Terrain.init). It was moving through slide building, not stuck at one call. About 40 coremedia videomediaconverter/videomentor threads were also alive.
+
+Not known yet: which test is slow, and whether the machine load (load average ~7 at the time) or the video texture slide's AVPlayer threads are involved.
+
+---
+
 ## Milestone M1: Correctness
 
 +++
