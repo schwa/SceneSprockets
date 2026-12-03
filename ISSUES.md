@@ -15845,6 +15845,8 @@ updated: 2026-12-03T00:13:34Z
 
 EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are static constants, and so are its colors (gridColor, iconColor, selectedColor, pathColor; the axes are hard-coded red, green and blue). Callers cannot change how big light and camera icons are, how large and fine the grid is, or what color anything is drawn in. Light icons cannot take the color of their light, for example (useful on the keynote's Category Masks slide, where a white and a red light look the same). On the keynote's light slides, the spot light's cone icon is also large compared with the slide. TransformGizmo already has a settable size (default 110 points).
 
+- `2026-12-03T00:21:16Z`: The Shadows slide now has two spot-capable lights; their cone icons cover much of the slide (see golden keynote-shadows-spot). Left as is for now, pending icon size control.
+
 ---
 
 ## Milestone M1: Correctness
