@@ -7,7 +7,7 @@ import simd
 import SwiftUI
 
 /// Editor aids drawn over a scene: a ground grid, world axes, line icons for lights and cameras (which have no
-/// geometry of their own), and bounding boxes (#406). Draw them with ``element(sceneGraph:viewport:options:selected:gridTransform:)``
+/// geometry of their own), and bounding boxes (#406). Draw them with ``element(sceneGraph:viewport:options:selected:gridTransform:style:)``
 /// from `SceneView.sceneDecorations`.
 public enum EditorGizmos {
     /// Which aids to draw.
