@@ -15772,13 +15772,14 @@ Use textures for the planets.
 ## 693: Keynote MaterialX slide has no animated material
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, area:materials, effort:m
 depends: 700
 created: 2026-12-02T23:49:30Z
-updated: 2026-12-03T17:34:35Z
+updated: 2026-12-03T18:35:21Z
+closed: 2026-12-03T18:35:21Z
 +++
 
 The MaterialX slide shows static materials (gold, car paint, jade, and node-graph examples like brick, marble and brass). Nothing shows that a MaterialX node graph's inputs can change at run time.
@@ -15787,6 +15788,7 @@ The MaterialX slide shows static materials (gold, car paint, jade, and node-grap
 Show a node-graph MaterialX material with an animated parameter, for example a blend between two materials.
 
 - `2026-12-03T17:34:35Z`: Investigated 2026-12-02. Feasible: stitched MaterialX graphs read their values from a float4 parameters buffer at run time, and MetalSprocketsMaterialX's StitchedGraph already maps parameter names to slots with a setter. SceneSprocketsMaterialX drops that map after building the buffer (shared storage, bound directly by the PBR renderer). Needed: keep the map and add a setter on MaterialXDocument.Material, a way to keep chosen inputs out of constant folding, and per-frame safety for in-flight frames; filed as #700. For the slide: a .mtlx that mixes two materials (e.g. marble and brick) by a float input, animated by the keynote. Not checked: whether the stitcher supports mixing two surface shaders; if not, mix colors and roughness inside one standard_surface.
+- `2026-12-03T18:35:21Z`: The MaterialX slide animates the marble example's vein color (base_color_2) and sharpness (noise_power), its nodegraph interface inputs, through MaterialXDocument.Material.parameters (#700). Animate Marble toggles it.
 
 ---
 

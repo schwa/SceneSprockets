@@ -25,7 +25,7 @@ extension KeynoteDemo {
         "Custom Shaders": "Write your own Metal shaders for a material.",
         "Video Textures": "A playing video as a texture.",
         "glTF & Model I/O": "Load models from files, animation included.",
-        "MaterialX": "Materials from MaterialX files, including procedural ones like the marble and brick.",
+        "MaterialX": "Materials from MaterialX files, including procedural ones like the marble and brick. The marble's colors change live through its graph inputs.",
         "Actions": "Move, rotate, scale, and fade nodes over time.",
         "Implicit Animation": "Change a property and it animates to the new value.",
         "Constraints": "Rules that keep nodes in relation, like the cones always pointing at the ball.",
