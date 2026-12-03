@@ -7,6 +7,7 @@ extension KeynoteDemo {
         "Scene Graph": "Children move with their parent: the moon follows the planet, the planet follows the sun.",
         "Shapes": "Built-in shapes, sized with parameters.",
         "Materials": "Two lighting models in one scene. The bricks are a flat tile; parallax mapping fakes the depth.",
+        "PBR Texture Maps": "One material, one more texture map per tile: color, then surface bumps, then shininess, then glow.",
         "Lights": "Lights are nodes, so they move like any other node.",
         "Category Masks": "Choose which lights light a node, and which cameras see it.",
         "Many Lights": "Many lights.",

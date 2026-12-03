@@ -32,7 +32,7 @@ public final class KeynoteDemo: DemoScene {
     // Basics first, then looks, animation and particles together, then the nerdier features, and UI, picking and
     // debugging, then add-ons (#310). Slides are built by title, so reordering only means editing this list.
     public static let titles = [
-        "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "Lights", "Category Masks", "Many Lights",
+        "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "PBR Texture Maps", "Lights", "Category Masks", "Many Lights",
         "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
         "Actions", "Implicit Animation", "Constraints", "Paths", "Animation Blending", "Deformation",
         "Particles", "Mesh Emitters",
@@ -316,6 +316,12 @@ public final class KeynoteDemo: DemoScene {
         • Built-in shapes: box, sphere, cylinder, teapot, cone, capsule, torus, plus 3D text and extruded paths.
         • Make each one with Node(shape:material:).
         • The Utah teapot is a built-in shape.
+        """,
+        "PBR Texture Maps": """
+        • The same wood material, one more texture map in each tile from left to right.
+        • Base color: the wood's color. Normal: small bumps that catch the light, with no extra geometry.
+        • Metallic-roughness: how shiny each part is. Emissive: parts that glow by themselves.
+        • PBR also takes occlusion maps and the glTF extension maps (clear coat, sheen, transmission and more).
         """,
         "Materials": """
         • Top row: Blinn-Phong, getting shinier from left to right.
@@ -1345,6 +1351,15 @@ public final class KeynoteDemo: DemoScene {
                                  metallic: 1, roughness: 0.3)
             bricks.heightMap = .texture(heights) // parallax occlusion mapping
             """, to: slide)
+        case "PBR Texture Maps":
+            addTitle(title, y: 4, to: slide)
+            pbrTextureMapsSlide(slide)
+            addCode("""
+            var uniforms = PBRMaterialUniforms.defaults()
+            bindings[Int(kPBRTextureNormal.rawValue)] = try .init(texture: normalMap, ...)
+            uniforms.normal.enabled = 1
+            PBRSceneMaterial(PBRMaterial(name: "Wood", uniforms: uniforms, textureBindings: bindings))
+            """, to: slide)
         case "Lights":
             addTitle(title, y: 4, to: slide)
             lightsSlide(slide)
@@ -2164,6 +2179,22 @@ public final class KeynoteDemo: DemoScene {
         let redNode = slide.addChild(SceneGraph.Node(label: "Red Light", transform: .init(translation: [0, 2.5, 2]), content: .light(red)))
         redNode.lightCategoryBitMask = Self.groupBCategory
         categoryRedLight = redNode
+    }
+
+    // One wood material built up a map at a time, left to right (#694). Each tile turns slowly, so the normal map's
+    // bumps and the roughness changes catch the light.
+    private func pbrTextureMapsSlide(_ slide: SceneGraph.Node) {
+        addStandardLighting(to: slide)
+        let tile = MetalMesh(mesh: .roundedBox(extents: [2.2, 2.2, 0.25], radius: 0.1), device: demoDevice)
+        for (index, map) in PBRTextureMaps.Map.allCases.enumerated() {
+            guard let material = PBRTextureMaps.material(upTo: map, device: demoDevice) else {
+                continue
+            }
+            let x = (Float(index) - 1.5) * 2.9
+            let node = slide.addChild(SceneGraph.Node(label: map.title, transform: .init(translation: [x, 1.9, 0]), content: .mesh(tile, material: material)))
+            node.run(.repeatForever(.sequence([.rotate(by: 0.5, around: [0, 1, 0], duration: 3), .rotate(by: -0.5, around: [0, 1, 0], duration: 3)])))
+            addTitle(map.title, size: 0.3, y: 0.3, to: slide).transform.translation.x = x
+        }
     }
 
     private func lightsSlide(_ slide: SceneGraph.Node) {

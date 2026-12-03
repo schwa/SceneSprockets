@@ -15783,12 +15783,13 @@ Show a node-graph MaterialX material with an animated parameter, for example a b
 ## 694: Keynote has no slide on PBR texture maps
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 created: 2026-12-03T00:00:05Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T02:34:43Z
+closed: 2026-12-03T02:34:43Z
 +++
 
 The keynote never shows which texture maps a PBR material can use. PBRMaterial has texture slots for base color, metallic-roughness, normal, occlusion and emissive, plus glTF extension maps (transmission, thickness, specular, specular color, iridescence, iridescence thickness, anisotropy, sheen color, sheen roughness, clear coat, clear coat roughness, clear coat normal, diffuse transmission). The Materials slide shows flat-colored PBR materials, and the dice tray is the only textured PBR material in the deck.
@@ -15797,6 +15798,8 @@ The keynote never shows which texture maps a PBR material can use. PBRMaterial h
 Add a new slide that shows the various texture maps PBR materials can use.
 
 Related: #664 (hypbr materials) could supply the textures.
+
+- `2026-12-03T02:34:43Z`: New PBR Texture Maps slide: one wood material with color, then normal, metallic-roughness and emissive maps added tile by tile. Notes mention occlusion and the glTF extension maps.
 
 ---
 
@@ -15888,7 +15891,7 @@ Related: #697 (configurable gizmo sizes).
 status: new
 priority: medium
 kind: bug
-labels: area:build,effort:m
+labels: area:build, effort:m
 created: 2026-12-03T02:25:23Z
 +++
 
