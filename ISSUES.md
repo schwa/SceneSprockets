@@ -15726,12 +15726,12 @@ Actual: back faces blend in index order over the front faces.
 ## 691: Golden images of transparent renders are compared without a background
 
 +++
-status: open
+status: blocked
 priority: low
 kind: task
 labels: area:build, effort:s
 created: 2026-12-02T21:36:44Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T03:53:30Z
 +++
 
 The keynote goldens now have a transparent background (#677), because the keynote clears to alpha 0 and draws its gradient in SwiftUI. The golden PNGs store that transparency, so they are hard to review (viewers show white or a checkerboard) and the comparison ignores how the image looks over a background. The package uses GoldenImage 0.1.7.
@@ -15741,6 +15741,8 @@ Update GoldenImage to 0.1.9 or newer, and use its background support for golden 
 
 - `2026-12-03T03:05:05Z`: Tried 2026-12-02. GoldenImage 0.1.9 (with or without a background) fails the keynote goldens that have semi-transparent pixels (light icon lines, particle haze): keynote-category-masks, keynote-shadow-settings, keynote-shadows-spot, keynote-particles. It fails even against a golden freshly recorded from the same render, which ImageMagick reports as identical (PSNR 120). With .roundTripToDisk every golden fails, opaque ones too. So 0.1.9 composites an in-memory CGImage (premultipliedFirst, from DemoSnapshot.image) differently from the same image loaded from PNG. Reverted; the packages stay on 0.1.7.
 - `2026-12-03T03:05:05Z`: Question 1 (decision): GoldenImage 0.1.9 compares semi-transparent pixels differently for in-memory and PNG-loaded images; should this wait for a GoldenImage fix? Recommended: Yes: file the bug in GoldenImage, fix it there, then retry this with the fixed version
+- `2026-12-03T03:53:28Z`: Filed upstream as GoldenImage#42. Waiting on that fix.
+- `2026-12-03T03:53:30Z`: Answer 1: Yes (schwa, 2026-12-02): filed as GoldenImage#42.
 
 ---
 
