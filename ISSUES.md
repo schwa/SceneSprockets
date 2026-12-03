@@ -15924,17 +15924,16 @@ priority: low
 kind: feature
 labels: area:materials, effort:m
 created: 2026-12-03T17:34:35Z
+updated: 2026-12-03T18:23:41Z
 +++
 
 A MaterialXDocument material's inputs are fixed once it is loaded, so an app cannot animate or edit them (for example a mix amount, a color, or a noise scale).
 
-What exists:
-- MetalSprocketsMaterialX's StitchedGraph keeps each parameter's name and slot (StitchedGraph.parameters) and has a setter that writes a value into parameterData.
-- The stitched surface function reads values at run time from a parameters buffer of float4 slots; they are not compiled into the shader.
+MaterialX itself has parameters: a nodegraph publishes interface inputs and nodes bind to them with interfacename. MetalSprocketsMaterialX handles them: each interface input (and every literal node input) becomes a named parameter slot in the stitched graph (GraphStitcher.swift, resolve with interfaceName), StitchedGraph.parameters maps names to slots, and StitchedGraph.set writes values. Color-space conversion is a graph node after the read, so values set at run time are still converted. Constant folding (GraphStitcher.foldConstants) is off by default and SceneSprocketsMaterialX does not turn it on.
 
-What is missing:
-- SceneSprocketsMaterialX (SurfaceStitcher.material(shader:replacing:)) copies parameterData into an MTLBuffer and drops the name-to-slot map, so nothing outside can find an input's slot. The buffer is shared storage and the PBR renderer binds it directly.
-- Constant folding replaces each constant-only subgraph with one pre-evaluated value at load, so inputs inside such a subgraph no longer exist as parameters. GraphStitcher's foldConstants switch is all-or-nothing; there is no way to keep chosen inputs live.
+What is missing, in SceneSprocketsMaterialX:
+- SurfaceStitcher.material(shader:replacing:) copies parameterData into an MTLBuffer (shared storage, bound directly by the PBR renderer) and drops the name-to-slot map, so nothing outside can find an input's slot.
+- Only materials compiled to a surface function have a graph. Materials without per-pixel nodes are converted on the CPU into PBR uniforms (math on constants worked out at load), so they have no graph parameters.
 - Writing the shared buffer while earlier frames are in flight can apply a value a frame early or late.
 
 Found while investigating #693.
