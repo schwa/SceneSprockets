@@ -3305,7 +3305,8 @@ public final class KeynoteDemo: DemoScene {
     // A screen and a spinning cube, both showing the same video as emission.
     private func videoTexturesSlide(_ slide: SceneGraph.Node) {
         addStandardLighting(to: slide)
-        guard let url = Bundle.module.url(forResource: "AppleEventVideo", withExtension: "mp4", subdirectory: "DemoAssets") else {
+        // Big Buck Bunny (c) Blender Foundation, CC BY 3.0: 10 s from 1:45 (#683).
+        guard let url = Bundle.module.url(forResource: "BigBuckBunny", withExtension: "mp4", subdirectory: "DemoAssets") else {
             return
         }
         let player = AVPlayer(url: url)
@@ -3314,13 +3315,14 @@ public final class KeynoteDemo: DemoScene {
         videoLoopObserver = NotificationCenter.default.addObserver(forName: AVPlayerItem.didPlayToEndTimeNotification, object: player.currentItem, queue: .main) { _ in
             player.seek(to: .zero)
         }
-        // The asset is 512 × 512.
-        guard let video = try? VideoTexture(player: player, width: 512, height: 512) else {
+        // The asset is 640 × 360.
+        guard let video = try? VideoTexture(player: player, width: 640, height: 360) else {
             return
         }
         videoTexture = video
         let material = BlinnPhongSceneMaterial(ambient: .color(0), diffuse: .color(0), specular: .color(0.2), shininess: 32, emission: .texture(video.texture))
-        slide.addChild(SceneGraph.Node(shape: .box(width: 3.4, height: 3.4, length: 0.1), material: material, transform: .init(translation: [-1.8, 1.5, 0])))
+        // 16:9, like the video.
+        slide.addChild(SceneGraph.Node(shape: .box(width: 4.4, height: 2.475, length: 0.1), material: material, transform: .init(translation: [-1.8, 1.5, 0])))
         let cube = slide.addChild(SceneGraph.Node(shape: .box(width: 1.8, height: 1.8, length: 1.8), material: material, transform: .init(translation: [2.6, 1.5, 0])))
         cube.run(.repeatForever(.rotate(by: .pi * 2, around: simd_normalize([0.3, 1, 0.2]), duration: 9)))
     }

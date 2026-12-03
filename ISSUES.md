@@ -15564,6 +15564,8 @@ The keynote's Video Textures slide plays AppleEventVideo.mp4 (DemoAssets). The v
 ## Proposed fix (per schwa)
 Use a better video.
 
+- `2026-12-03T03:58:47Z`: Replaced with a 10 s Big Buck Bunny clip (640x360, 258 KB, CC BY 3.0, credited in CREDITS.md); screen is now 16:9. Offscreen renders show the screen black (no video frames headless), so needs a check in the app.
+
 ---
 
 ## 684: Keynote Gizmos slide's ceiling circle shows on neighbouring slides during transitions
