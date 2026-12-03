@@ -15776,14 +15776,17 @@ status: open
 priority: low
 kind: enhancement
 labels: area:demo, area:materials, effort:m
+depends: 700
 created: 2026-12-02T23:49:30Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T17:34:35Z
 +++
 
 The MaterialX slide shows static materials (gold, car paint, jade, and node-graph examples like brick, marble and brass). Nothing shows that a MaterialX node graph's inputs can change at run time.
 
 ## Proposed fix (per schwa)
 Show a node-graph MaterialX material with an animated parameter, for example a blend between two materials.
+
+- `2026-12-03T17:34:35Z`: Investigated 2026-12-02. Feasible: stitched MaterialX graphs read their values from a float4 parameters buffer at run time, and MetalSprocketsMaterialX's StitchedGraph already maps parameter names to slots with a setter. SceneSprocketsMaterialX drops that map after building the buffer (shared storage, bound directly by the PBR renderer). Needed: keep the map and add a setter on MaterialXDocument.Material, a way to keep chosen inputs out of constant folding, and per-frame safety for in-flight frames; filed as #700. For the slide: a .mtlx that mixes two materials (e.g. marble and brick) by a float input, animated by the keynote. Not checked: whether the stitcher supports mixing two surface shaders; if not, mix colors and roughness inside one standard_surface.
 
 ---
 
@@ -15910,6 +15913,31 @@ Running the SceneSprocketsDemoSupport tests (xcb test) usually takes about 140 s
 A sample of the stuck swiftpm-testing-helper (one thread at ~95% CPU after 16 minutes) showed the main thread in GoldenImageTests.matchesGolden → DemoSnapshot.render → KeynoteDemo.init, building slides (voxelsSlide → VoxelGrid.magicaVoxelModels, terrainSlide → Terrain.init). It was moving through slide building, not stuck at one call. About 40 coremedia videomediaconverter/videomentor threads were also alive.
 
 Not known yet: which test is slow, and whether the machine load (load average ~7 at the time) or the video texture slide's AVPlayer threads are involved.
+
+---
+
+## 700: MaterialX materials cannot change input values after loading
+
++++
+status: new
+priority: low
+kind: feature
+labels: area:materials, effort:m
+created: 2026-12-03T17:34:35Z
++++
+
+A MaterialXDocument material's inputs are fixed once it is loaded, so an app cannot animate or edit them (for example a mix amount, a color, or a noise scale).
+
+What exists:
+- MetalSprocketsMaterialX's StitchedGraph keeps each parameter's name and slot (StitchedGraph.parameters) and has a setter that writes a value into parameterData.
+- The stitched surface function reads values at run time from a parameters buffer of float4 slots; they are not compiled into the shader.
+
+What is missing:
+- SceneSprocketsMaterialX (SurfaceStitcher.material(shader:replacing:)) copies parameterData into an MTLBuffer and drops the name-to-slot map, so nothing outside can find an input's slot. The buffer is shared storage and the PBR renderer binds it directly.
+- Constant folding replaces each constant-only subgraph with one pre-evaluated value at load, so inputs inside such a subgraph no longer exist as parameters. GraphStitcher's foldConstants switch is all-or-nothing; there is no way to keep chosen inputs live.
+- Writing the shared buffer while earlier frames are in flight can apply a value a frame early or late.
+
+Found while investigating #693.
 
 ---
 
