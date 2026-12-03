@@ -905,9 +905,12 @@ public final class KeynoteDemo: DemoScene {
     // Slides about lights and shadows show light icons, so the viewer can see where each light is.
     private static let lightIconTitles: Set<String> = ["Lights", "Category Masks", "Many Lights", "Shadows", "Shadow Settings", "Fog"]
 
+    // Slides with skinned meshes show their skeletons (#696).
+    private static let skeletonTitles: Set<String> = ["Deformation", "Mesh Emitters"]
+
     private func applyEditorGizmos() {
         let shows = currentTitle == "Gizmos" && self[flag: "Editor Gizmos"]
-        editorGizmos = shows ? [.grid, .axes, .lightsAndCameras, .bounds] : Self.lightIconTitles.contains(currentTitle) ? [.lights] : []
+        editorGizmos = shows ? [.grid, .axes, .lightsAndCameras, .bounds] : Self.lightIconTitles.contains(currentTitle) ? [.lights] : Self.skeletonTitles.contains(currentTitle) ? [.skeletons] : []
         // On the light slides each icon takes its light's color, so the white and red lights tell apart (#697).
         editorGizmoStyle.tintsLightIcons = Self.lightIconTitles.contains(currentTitle)
         if shows, let index = Self.titles.firstIndex(of: "Gizmos"), slides.indices.contains(index) {

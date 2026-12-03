@@ -15827,18 +15827,21 @@ Do not call them cars.
 ## 696: Editor gizmos cannot show skeletons
 
 +++
-status: open
+status: closed
 priority: low
 kind: feature
 labels: area:ui, effort:m
 created: 2026-12-03T00:00:20Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T02:42:35Z
+closed: 2026-12-03T02:42:35Z
 +++
 
 EditorGizmos draws the grid, axes, light and camera icons, bounds and paths, but nothing for skinned meshes. There is no way to see a skeleton's joints and bones, for example the tube's skeleton on the keynote's Deformation slide or the fox on the Mesh Emitters slide.
 
 ## Proposed fix (per schwa)
 Render skeleton gizmos.
+
+- `2026-12-03T02:42:35Z`: EditorGizmos.Options.skeletons (in .all): bones from each joint to its parent joint and a mark per joint, colored by Style.skeletonColor. The keynote's Deformation and Mesh Emitters slides show them.
 
 ---
 

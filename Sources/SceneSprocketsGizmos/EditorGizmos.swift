@@ -28,13 +28,15 @@ public enum EditorGizmos {
         public static let cameras = Self(rawValue: 1 << 5)
         /// A circle on the XZ plane around each point light with a finite range, the size of the range.
         public static let lightRanges = Self(rawValue: 1 << 6)
+        /// The skeletons of skinned meshes: a line from each joint to its parent joint, and a mark at each joint.
+        public static let skeletons = Self(rawValue: 1 << 7)
         /// Line icons for light and camera nodes, with point light ranges.
         public static let lightsAndCameras: Self = [.lights, .lightRanges, .cameras]
         /// The world bounding boxes of the selected nodes and their subtrees.
         public static let bounds = Self(rawValue: 1 << 3)
         /// The curves of nodes with a `SceneGraph.Node.path` (#607). Clicking one picks its node.
         public static let paths = Self(rawValue: 1 << 4)
-        public static let all: Self = [.grid, .axes, .lightsAndCameras, .bounds, .paths]
+        public static let all: Self = [.grid, .axes, .lightsAndCameras, .bounds, .paths, .skeletons]
     }
 
     /// World-space polylines in one color, for one node or for the whole scene.
@@ -67,6 +69,7 @@ public enum EditorGizmos {
         /// Selected icons, paths and bounds.
         public var selectedColor: SIMD4<Float> = [1, 0.85, 0, 1]
         public var pathColor: SIMD4<Float> = [0.4, 0.8, 1, 0.9]
+        public var skeletonColor: SIMD4<Float> = [1, 0.6, 0.9, 0.9]
 
         public init() {
         }
@@ -128,6 +131,28 @@ public enum EditorGizmos {
                 }
                 let line = pathLine(path).map { (worldTransform * SIMD4($0, 1)).xyz }
                 result.append(Shape(node: node, lines: [line], color: selected.contains(node.id) ? selectedColor : style.pathColor, isOverlay: true))
+            }
+        }
+        if options.contains(.skeletons) {
+            // Skins can share joints; each skin is drawn once (#696).
+            var drawn: Set<ObjectIdentifier> = []
+            sceneGraph.visit { node, _ in
+                guard let skin = node.skin, drawn.insert(ObjectIdentifier(skin)).inserted else {
+                    return
+                }
+                let jointIDs = Set(skin.joints.map(\.id))
+                var lines: [[SIMD3<Float>]] = []
+                for joint in skin.joints {
+                    let position = joint.worldTransform.columns.3.xyz
+                    if let parent = joint.parent, jointIDs.contains(parent.id) {
+                        lines.append([parent.worldTransform.columns.3.xyz, position])
+                    }
+                    let size = iconSize * 0.08 * viewport.worldSizeOfPoint(at: position)
+                    lines.append([position - [size, 0, 0], position + [size, 0, 0]])
+                    lines.append([position - [0, size, 0], position + [0, size, 0]])
+                    lines.append([position - [0, 0, size], position + [0, 0, size]])
+                }
+                result.append(Shape(node: node, lines: lines, color: style.skeletonColor, isOverlay: true))
             }
         }
         if options.contains(.bounds), !selected.isEmpty {

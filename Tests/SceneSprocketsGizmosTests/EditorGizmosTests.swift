@@ -16,6 +16,30 @@ struct EditorGizmosTests {
         Viewport(cameraMatrix: LookAt(position: [0, 8, 8], target: .zero, up: [0, 1, 0]).cameraMatrix, camera: camera, viewSize: [200, 200], drawableSize: [200, 200])
     }
 
+    // #696: .skeletons draws a bone from each joint to its parent joint, and a mark at each joint.
+    @Test
+    func skeletonsDrawBonesBetweenJoints() throws {
+        let root = SceneGraph.Node()
+        let hip = root.addChild(SceneGraph.Node(label: "Hip", transform: .init(translation: [0, 1, 0])))
+        let knee = hip.addChild(SceneGraph.Node(label: "Knee", transform: .init(translation: [0, -0.5, 0])))
+        let foot = knee.addChild(SceneGraph.Node(label: "Foot", transform: .init(translation: [0, -0.5, 0])))
+        let mesh = root.addChild(SceneGraph.Node(label: "Leg"))
+        mesh.skin = SceneGraph.Skin(joints: [hip, knee, foot], inverseBindMatrices: Array(repeating: matrix_identity_float4x4, count: 3))
+        let graph = SceneGraph(root: root)
+        #expect(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .lights).isEmpty)
+        let shape = try #require(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .skeletons).first)
+        #expect(shape.isOverlay)
+        // Hip to knee and knee to foot.
+        let joints: [SIMD3<Float>] = [[0, 1, 0], [0, 0.5, 0], [0, 0, 0]]
+        func isJoint(_ point: SIMD3<Float>) -> Bool {
+            joints.contains { simd_distance($0, point) < 0.001 }
+        }
+        let bones = shape.lines.filter { $0.count == 2 && isJoint($0[0]) && isJoint($0[1]) }
+        #expect(bones.count == 2)
+        #expect(bones.contains { Set([$0[0].y, $0[1].y].map { ($0 * 10).rounded() }) == [10, 5] })
+        #expect(bones.contains { Set([$0[0].y, $0[1].y].map { ($0 * 10).rounded() }) == [5, 0] })
+    }
+
     // #697: the style sets icon size, grid size and colors, and can tint light icons with their light's color.
     @Test
     func styleSetsSizesAndColors() throws {
