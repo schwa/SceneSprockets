@@ -59,6 +59,61 @@ func texcoordGraphRendersPerPixel() throws {
     #expect(Int(right.x) > Int(left.x) + 60, "left \(left), right \(right)")
 }
 
+// #700: a compiled material's inputs can change after loading. The graph mixes red and blue by its interface input
+// "amount"; it has only constants, so it is compiled only with compilesEveryMaterial.
+@Test(.enabled(if: deviceSupportsMetal4))
+@MainActor
+func compiledMaterialParametersChangeAfterLoading() throws {
+    let xml = """
+    <?xml version="1.0"?>
+    <materialx version="1.39">
+      <nodegraph name="NG">
+        <input name="amount" type="float" value="0" />
+        <mix name="blend" type="color3">
+          <input name="fg" type="color3" value="0, 0, 1" />
+          <input name="bg" type="color3" value="1, 0, 0" />
+          <input name="mix" type="float" interfacename="amount" />
+        </mix>
+        <output name="out" type="color3" nodename="blend" />
+      </nodegraph>
+      <gltf_pbr name="SR" type="surfaceshader">
+        <input name="base_color" type="color3" nodegraph="NG" output="out" />
+        <input name="emissive" type="color3" nodegraph="NG" output="out" />
+        <input name="metallic" type="float" value="0" />
+      </gltf_pbr>
+      <surfacematerial name="Blend" type="material">
+        <input name="surfaceshader" type="surfaceshader" nodename="SR" />
+      </surfacematerial>
+    </materialx>
+    """
+    let cpuOnly = try MaterialXDocument(data: Data(xml.utf8), baseURL: FileManager.default.temporaryDirectory)
+    #expect(cpuOnly.materials.first?.parameters == nil)
+    let document = try MaterialXDocument(data: Data(xml.utf8), baseURL: FileManager.default.temporaryDirectory, compilesEveryMaterial: true)
+    let material = try #require(document.materials.first)
+    let parameters = try #require(material.parameters)
+    let amount = try #require(parameters.names.first { $0.hasSuffix("amount") }, "\(parameters.names)")
+    #expect(throws: (any Error).self) { try parameters.set("no such input", to: 1) }
+    #expect(throws: (any Error).self) { try parameters.set(amount, to: SIMD3<Float>(1, 1, 1)) }
+
+    let root = SceneGraph.Node()
+    root.addChild(SceneGraph.Node(transform: .init(translation: [0, 0, 3]), content: .camera(Camera(projection: PerspectiveProjection(verticalAngleOfView: .degrees(40))))))
+    root.addChild(SceneGraph.Node(content: .mesh(SceneGraph.Shape.plane(width: 2, height: 2).metalMesh(), material: material.material)))
+    let graph = SceneGraph(root: root)
+    func pixel() throws -> SIMD4<UInt8> {
+        let element = SceneGraphElement(sceneGraph: graph, aspectRatio: 1, renderers: [PBRMaterialRenderer()])
+        let texture = try OffscreenRenderer(size: CGSize(width: 16, height: 16)).render(element).texture
+        var value = SIMD4<UInt8>.zero
+        texture.getBytes(&value, bytesPerRow: 4, from: MTLRegionMake2D(8, 8, 1, 1), mipmapLevel: 0)
+        return value
+    }
+    // BGRA: red at amount 0, blue at amount 1.
+    let before = try pixel()
+    #expect(before.z > before.x, "\(before)")
+    try parameters.set(amount, to: 1)
+    let after = try pixel()
+    #expect(after.x > after.z, "\(after)")
+}
+
 // A lit surface-function material with a flat normal map shades like a plain material with the same inputs. The
 // surface context once used the raw vertex tangent, which is zero on meshes without tangents, and washed lit
 // surfaces out.

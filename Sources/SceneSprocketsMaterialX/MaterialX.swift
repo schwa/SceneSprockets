@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import MaterialX
+import MaterialXMetal
 import Metal
 import MetalKit
 import MetalSprocketsPBR
@@ -25,6 +26,57 @@ public struct MaterialXDocument {
         /// The `surfacematerial` element's name.
         public var name: String
         public var material: PBRSceneMaterial
+        /// The inputs that can change after loading. Nil when the material was converted on the CPU rather than
+        /// compiled to a surface function; pass `compilesEveryMaterial: true` to compile it.
+        public var parameters: Parameters?
+    }
+
+    /// The inputs of a compiled material, by name, that can change after loading (#700).
+    ///
+    /// Names are a nodegraph's interface inputs (`<graph>/<input>` style names as the stitcher keys them) and
+    /// `node.input` for literal node inputs; see ``names``. A new value takes effect the next time the material is
+    /// drawn; frames already on the GPU can show it a frame early or late.
+    public final class Parameters {
+        private let layout: [String: MaterialXMetal.StitchedGraph.Parameter]
+        private let buffer: MTLBuffer
+
+        init(layout: [MaterialXMetal.StitchedGraph.Parameter], buffer: MTLBuffer) {
+            self.layout = Dictionary(layout.map { ($0.name, $0) }) { first, _ in first }
+            self.buffer = buffer
+        }
+
+        /// Every parameter name, sorted.
+        public var names: [String] {
+            layout.keys.sorted()
+        }
+
+        /// Sets parameter `name`. `value` must have the parameter type's component count (1 for float, 3 for color3,
+        /// and so on).
+        public func set(_ name: String, to value: [Float]) throws {
+            guard let parameter = layout[name] else {
+                throw MaterialXError.invalidDocument("no parameter '\(name)'")
+            }
+            guard value.count == parameter.type.componentCount else {
+                throw MaterialXError.invalidDocument("\(value.count) values for parameter '\(name)' of type \(parameter.type)")
+            }
+            let slots = MaterialXMetal.ParameterLayout.encode(value, as: parameter.type)
+            let contents = buffer.contents().bindMemory(to: SIMD4<Float>.self, capacity: buffer.length / MemoryLayout<SIMD4<Float>>.stride)
+            for (offset, slot) in slots.enumerated() {
+                contents[parameter.slot + offset] = slot
+            }
+        }
+
+        public func set(_ name: String, to value: Float) throws {
+            try set(name, to: [value])
+        }
+
+        public func set(_ name: String, to value: SIMD3<Float>) throws {
+            try set(name, to: [value.x, value.y, value.z])
+        }
+
+        public func set(_ name: String, to value: SIMD4<Float>) throws {
+            try set(name, to: [value.x, value.y, value.z, value.w])
+        }
     }
 
     public var materials: [Material]
@@ -33,11 +85,13 @@ public struct MaterialXDocument {
 
     /// Loads `url`, following `xi:include`s. Relative texture paths resolve against the file's folder and any
     /// `fileprefix` attributes.
-    public init(url: URL, device: MTLDevice? = nil) throws {
-        try self.init(data: Data(contentsOf: url), baseURL: url.deletingLastPathComponent(), device: device)
+    /// `compilesEveryMaterial` compiles every material to a surface function, even ones the CPU could convert, so
+    /// each has ``Material/parameters``.
+    public init(url: URL, device: MTLDevice? = nil, compilesEveryMaterial: Bool = false) throws {
+        try self.init(data: Data(contentsOf: url), baseURL: url.deletingLastPathComponent(), device: device, compilesEveryMaterial: compilesEveryMaterial)
     }
 
-    public init(data: Data, baseURL: URL, device: MTLDevice? = nil) throws {
+    public init(data: Data, baseURL: URL, device: MTLDevice? = nil, compilesEveryMaterial: Bool = false) throws {
         // Parsed by MetalSprocketsMaterialX (#665).
         let document: MaterialX.MaterialXDocument
         do {
@@ -47,6 +101,7 @@ public struct MaterialXDocument {
         }
         var converter = MaterialXConverter(root: document.root, baseURL: baseURL, device: device ?? _MTLCreateSystemDefaultDevice())
         converter.stitcher = SurfaceStitcher(document: document, baseURL: baseURL, device: converter.device)
+        converter.compilesEveryMaterial = compilesEveryMaterial
         materials = try converter.convertMaterials()
         warnings = converter.warnings
     }
@@ -90,6 +145,8 @@ struct MaterialXConverter {
     var warnings: [String] = []
     /// Compiles materials the CPU conversion cannot handle (#667). Nil converts on the CPU only.
     var stitcher: SurfaceStitcher?
+    /// Compiles every material with the stitcher, not only those the CPU cannot convert (#700).
+    var compilesEveryMaterial = false
 
     mutating func convertMaterials() throws -> [MaterialXDocument.Material] {
         var materials: [MaterialXDocument.Material] = []
@@ -115,9 +172,12 @@ struct MaterialXConverter {
                 converted = PBRSceneMaterial()
             }
             // What the CPU could not convert runs per pixel instead; its warnings no longer apply.
-            if warnings.count > firstWarning, let stitcher {
+            var parameters: MaterialXDocument.Parameters?
+            if warnings.count > firstWarning || compilesEveryMaterial, let stitcher {
                 do {
-                    converted.pbrMaterial = try stitcher.material(shader: shaderName, replacing: converted.pbrMaterial)
+                    let compiled = try stitcher.material(shader: shaderName, replacing: converted.pbrMaterial)
+                    converted.pbrMaterial = compiled.material
+                    parameters = compiled.parameters
                     warnings.removeSubrange(firstWarning...)
                 } catch {
                     warnings.append("\(name): not compiled for per-pixel evaluation: \(error)")
@@ -126,7 +186,7 @@ struct MaterialXConverter {
             if warnings.count > firstWarning, converted.pbrMaterial.surfaceFunction == nil, !Self.cpuShaders.contains(shader.tag) {
                 continue
             }
-            materials.append(.init(name: name, material: converted))
+            materials.append(.init(name: name, material: converted, parameters: parameters))
         }
         return materials
     }

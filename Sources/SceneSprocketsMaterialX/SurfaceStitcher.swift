@@ -28,7 +28,7 @@ struct SurfaceStitcher {
 
     // `base` with a surface function for shader `shader`. Its uniforms, textures and render state are kept: the
     // function starts from its factors, and the alpha mode and transmission decide how it is drawn.
-    func material(shader name: String, replacing base: PBRMaterial) throws -> PBRMaterial {
+    func material(shader name: String, replacing base: PBRMaterial) throws -> (material: PBRMaterial, parameters: MaterialXDocument.Parameters) {
         guard let shader = document.nodes.first(where: { $0.name == name }) else {
             throw Failure.noShader(name)
         }
@@ -62,7 +62,7 @@ struct SurfaceStitcher {
             textureTable: try StitchedGraph.makeTextureTable(slots, device: device),
             textures: slots.compactMap { $0?.texture }
         )
-        return PBRMaterial(
+        let material = PBRMaterial(
             name: base.name,
             uniforms: base.uniforms,
             doubleSided: base.doubleSided,
@@ -71,6 +71,8 @@ struct SurfaceStitcher {
             textureBindings: base.textureBindings,
             surfaceFunction: surface
         )
+        // The graph's name-to-slot map, kept so inputs can change after loading (#700).
+        return (material, MaterialXDocument.Parameters(layout: graph.parameters, buffer: parameters))
     }
 
     // Function names must be Metal identifiers.

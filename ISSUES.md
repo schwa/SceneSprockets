@@ -15919,12 +15919,13 @@ Not known yet: which test is slow, and whether the machine load (load average ~7
 ## 700: MaterialX materials cannot change input values after loading
 
 +++
-status: new
+status: closed
 priority: low
 kind: feature
 labels: area:materials, effort:m
 created: 2026-12-03T17:34:35Z
-updated: 2026-12-03T18:23:41Z
+updated: 2026-12-03T18:26:13Z
+closed: 2026-12-03T18:26:13Z
 +++
 
 A MaterialXDocument material's inputs are fixed once it is loaded, so an app cannot animate or edit them (for example a mix amount, a color, or a noise scale).
@@ -15937,6 +15938,8 @@ What is missing, in SceneSprocketsMaterialX:
 - Writing the shared buffer while earlier frames are in flight can apply a value a frame early or late.
 
 Found while investigating #693.
+
+- `2026-12-03T18:26:13Z`: MaterialXDocument.Material.parameters (MaterialXDocument.Parameters): names and set(_:to:) for a compiled material's inputs, written into its parameters buffer. compilesEveryMaterial: true compiles materials the CPU could convert, so they get parameters too. Values set while frames are in flight can apply a frame early or late (documented).
 
 ---
 
