@@ -15839,18 +15839,20 @@ Render skeleton gizmos.
 ## 697: Editor gizmo sizes and colors are fixed
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:ui, effort:s
 created: 2026-12-03T00:12:31Z
-updated: 2026-12-03T00:13:34Z
+updated: 2026-12-03T01:15:58Z
+closed: 2026-12-03T01:15:58Z
 +++
 
 EditorGizmos.iconSize (48 points), gridExtent (10) and gridSpacing (1) are static constants, and so are its colors (gridColor, iconColor, selectedColor, pathColor; the axes are hard-coded red, green and blue). Callers cannot change how big light and camera icons are, how large and fine the grid is, or what color anything is drawn in. Light icons cannot take the color of their light, for example (useful on the keynote's Category Masks slide, where a white and a red light look the same). On the keynote's light slides, the spot light's cone icon is also large compared with the slide. TransformGizmo already has a settable size (default 110 points).
 
 - `2026-12-03T00:21:16Z`: The Shadows slide now has two spot-capable lights; their cone icons cover much of the slide (see golden keynote-shadows-spot). Left as is for now, pending icon size control.
 - `2026-12-03T00:22:06Z`: Related: #698 (spot icon out of scale with the other light icons).
+- `2026-12-03T01:15:58Z`: EditorGizmos.Style: icon size, grid extent and spacing, grid/axis/icon/selected/path colors, and tintsLightIcons. shapes, element and hitTest take a style; the default draws as before. The demo exposes DemoScene.editorGizmoStyle; keynote light slides tint light icons by light color.
 
 ---
 

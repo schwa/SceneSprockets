@@ -16,6 +16,33 @@ struct EditorGizmosTests {
         Viewport(cameraMatrix: LookAt(position: [0, 8, 8], target: .zero, up: [0, 1, 0]).cameraMatrix, camera: camera, viewSize: [200, 200], drawableSize: [200, 200])
     }
 
+    // #697: the style sets icon size, grid size and colors, and can tint light icons with their light's color.
+    @Test
+    func styleSetsSizesAndColors() throws {
+        let root = SceneGraph.Node()
+        root.addChild(.light(.point(color: [1, 0, 0], intensity: 1), transform: .init(translation: [2, 3, 0])))
+        let graph = SceneGraph(root: root)
+        var style = EditorGizmos.Style()
+        style.iconSize = 96
+        style.gridExtent = 4
+        style.gridSpacing = 2
+        style.gridColor = [0, 1, 0, 1]
+        style.tintsLightIcons = true
+        let plain = try #require(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .lights).first)
+        let styled = try #require(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .lights, style: style).first)
+        func extent(_ shape: EditorGizmos.Shape) -> Float {
+            shape.lines.flatMap(\.self).map { simd_distance($0, [2, 3, 0]) }.max() ?? 0
+        }
+        #expect(abs(extent(styled) - 2 * extent(plain)) < 0.001)
+        #expect(styled.color.x == 1 && styled.color.y == 0 && styled.color.z == 0)
+        #expect(plain.color == EditorGizmos.Style().iconColor)
+        let grid = try #require(EditorGizmos.shapes(sceneGraph: graph, viewport: viewport, options: .grid, style: style).first)
+        #expect(grid.color == [0, 1, 0, 1])
+        #expect(grid.lines.flatMap(\.self).allSatisfy { abs($0.x) <= 4 && abs($0.z) <= 4 })
+        // 2 lines each side of 0, plus 0, each way.
+        #expect(grid.lines.count == 10)
+    }
+
     // #698: a spot light's icon is in scale with the other light icons, not several times longer.
     @Test
     func spotIconIsInScaleWithOtherLightIcons() {

@@ -142,6 +142,8 @@ open class DemoScene {
     public var editorGizmos: EditorGizmos.Options = []
     // Where the editor grid and axes are drawn; identity is the world origin.
     public var editorGridTransform = matrix_identity_float4x4
+    // Sizes and colors of the editor gizmos (#697).
+    public var editorGizmoStyle = EditorGizmos.Style()
     // Only nodes in these categories can be picked.
     public var pickCategoryBitMask: UInt = .max
     // True when the demo moves its own camera node: the view then turns off user camera control.
@@ -208,7 +210,7 @@ open class DemoScene {
         guard !editorGizmos.isEmpty else {
             return nil
         }
-        return try EditorGizmos.element(sceneGraph: sceneGraph, viewport: viewport, options: editorGizmos, selected: selectedNodeID.map { [$0] } ?? [], gridTransform: editorGridTransform)
+        return try EditorGizmos.element(sceneGraph: sceneGraph, viewport: viewport, options: editorGizmos, selected: selectedNodeID.map { [$0] } ?? [], gridTransform: editorGridTransform, style: editorGizmoStyle)
     }
 
     public func pick(_ hit: SceneGraph.Hit?) {

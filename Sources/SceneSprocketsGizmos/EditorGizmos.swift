@@ -48,17 +48,36 @@ public enum EditorGizmos {
         public var isOverlay: Bool
     }
 
-    /// The light and camera icons' size, in view points.
-    public static let iconSize: Float = 48
+    /// Sizes and colors of the aids (#697). Colors are linear RGBA.
+    public struct Style: Sendable, Equatable {
+        /// The light and camera icons' size, in view points.
+        public var iconSize: Float = 48
+        /// How far the grid and axes reach from their origin.
+        public var gridExtent: Float = 10
+        /// The distance between grid lines.
+        public var gridSpacing: Float = 1
+        public var gridColor: SIMD4<Float> = [0.5, 0.5, 0.5, 0.6]
+        public var xAxisColor: SIMD4<Float> = [1, 0.2, 0.2, 1]
+        public var yAxisColor: SIMD4<Float> = [0.2, 1, 0.2, 1]
+        public var zAxisColor: SIMD4<Float> = [0.3, 0.5, 1, 1]
+        /// Light and camera icons, unless `tintsLightIcons` colors a light's icon.
+        public var iconColor: SIMD4<Float> = [1, 1, 1, 0.8]
+        /// Draws each light's icon in the light's own color.
+        public var tintsLightIcons = false
+        /// Selected icons, paths and bounds.
+        public var selectedColor: SIMD4<Float> = [1, 0.85, 0, 1]
+        public var pathColor: SIMD4<Float> = [0.4, 0.8, 1, 0.9]
+
+        public init() {
+        }
+    }
+
+    /// The default light and camera icons' size, in view points.
+    public static let iconSize: Float = Style().iconSize
     /// How close a click must be to an icon's lines to pick it, in view points.
     public static let hitDistance: Float = 6
-    public static let gridExtent: Float = 10
-    public static let gridSpacing: Float = 1
-
-    private static let gridColor = SIMD4<Float>(0.5, 0.5, 0.5, 0.6)
-    private static let iconColor = SIMD4<Float>(1, 1, 1, 0.8)
-    private static let selectedColor = SIMD4<Float>(1, 0.85, 0, 1)
-    private static let pathColor = SIMD4<Float>(0.4, 0.8, 1, 0.9)
+    public static let gridExtent: Float = Style().gridExtent
+    public static let gridSpacing: Float = Style().gridSpacing
 
     /// The aids' geometry.
     ///
@@ -68,9 +87,11 @@ public enum EditorGizmos {
     ///   - options: Which aids to include.
     ///   - selected: Nodes whose bounds `.bounds` draws, and whose icons are highlighted.
     ///   - gridTransform: Where the grid and axes are drawn: identity puts them at the world origin on the XZ plane.
+    ///   - style: Sizes and colors.
     @MainActor
-    public static func shapes(sceneGraph: SceneGraph, viewport: Viewport, options: Options = .all, selected: Set<SceneGraph.Node.ID> = [], gridTransform: simd_float4x4 = matrix_identity_float4x4) -> [Shape] {
+    public static func shapes(sceneGraph: SceneGraph, viewport: Viewport, options: Options = .all, selected: Set<SceneGraph.Node.ID> = [], gridTransform: simd_float4x4 = matrix_identity_float4x4, style: Style = Style()) -> [Shape] {
         var result: [Shape] = []
+        let (gridExtent, gridSpacing, iconSize, selectedColor) = (style.gridExtent, style.gridSpacing, style.iconSize, style.selectedColor)
         if options.contains(.grid) {
             var lines: [[SIMD3<Float>]] = []
             let count = Int((gridExtent / gridSpacing).rounded())
@@ -79,25 +100,25 @@ public enum EditorGizmos {
                 lines.append([[offset, 0, -gridExtent], [offset, 0, gridExtent]])
                 lines.append([[-gridExtent, 0, offset], [gridExtent, 0, offset]])
             }
-            result.append(Shape(node: nil, lines: lines.map { transform($0, by: gridTransform) }, color: gridColor, isOverlay: false))
+            result.append(Shape(node: nil, lines: lines.map { transform($0, by: gridTransform) }, color: style.gridColor, isOverlay: false))
         }
         if options.contains(.axes) {
             let length = gridExtent
-            result.append(Shape(node: nil, lines: [transform([.zero, [length, 0, 0]], by: gridTransform)], color: [1, 0.2, 0.2, 1], isOverlay: false))
-            result.append(Shape(node: nil, lines: [transform([.zero, [0, length, 0]], by: gridTransform)], color: [0.2, 1, 0.2, 1], isOverlay: false))
-            result.append(Shape(node: nil, lines: [transform([.zero, [0, 0, length]], by: gridTransform)], color: [0.3, 0.5, 1, 1], isOverlay: false))
+            result.append(Shape(node: nil, lines: [transform([.zero, [length, 0, 0]], by: gridTransform)], color: style.xAxisColor, isOverlay: false))
+            result.append(Shape(node: nil, lines: [transform([.zero, [0, length, 0]], by: gridTransform)], color: style.yAxisColor, isOverlay: false))
+            result.append(Shape(node: nil, lines: [transform([.zero, [0, 0, length]], by: gridTransform)], color: style.zAxisColor, isOverlay: false))
         }
         if options.contains(.lights) {
             for entry in sceneGraph.lightNodes() {
                 let length = iconSize * viewport.worldSizeOfPoint(at: entry.worldTransform.columns.3.xyz)
-                result.append(Shape(node: entry.node, lines: lightLines(entry.light, length: length, showsRange: options.contains(.lightRanges)).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : iconColor, isOverlay: true))
+                result.append(Shape(node: entry.node, lines: lightLines(entry.light, length: length, showsRange: options.contains(.lightRanges)).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : style.tintsLightIcons ? SIMD4(entry.light.color, style.iconColor.w) : style.iconColor, isOverlay: true))
             }
         }
         if options.contains(.cameras) {
             let aspect = viewport.viewSize.y > 0 ? viewport.viewSize.x / viewport.viewSize.y : 1
             for entry in sceneGraph.cameraNodes() {
                 let length = iconSize * viewport.worldSizeOfPoint(at: entry.worldTransform.columns.3.xyz)
-                result.append(Shape(node: entry.node, lines: cameraLines(entry.camera, length: length, aspect: aspect).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : iconColor, isOverlay: true))
+                result.append(Shape(node: entry.node, lines: cameraLines(entry.camera, length: length, aspect: aspect).map { transform($0, by: entry.worldTransform) }, color: selected.contains(entry.node.id) ? selectedColor : style.iconColor, isOverlay: true))
             }
         }
         if options.contains(.paths) {
@@ -106,7 +127,7 @@ public enum EditorGizmos {
                     return
                 }
                 let line = pathLine(path).map { (worldTransform * SIMD4($0, 1)).xyz }
-                result.append(Shape(node: node, lines: [line], color: selected.contains(node.id) ? selectedColor : pathColor, isOverlay: true))
+                result.append(Shape(node: node, lines: [line], color: selected.contains(node.id) ? selectedColor : style.pathColor, isOverlay: true))
             }
         }
         if options.contains(.bounds), !selected.isEmpty {
@@ -124,8 +145,9 @@ public enum EditorGizmos {
 
     /// An element that draws the aids, for `SceneView.sceneDecorations`. Nil when there is nothing to draw.
     @MainActor
-    public static func element(sceneGraph: SceneGraph, viewport: Viewport, options: Options = .all, selected: Set<SceneGraph.Node.ID> = [], gridTransform: simd_float4x4 = matrix_identity_float4x4) throws -> AnyElement? {
-        let shapes = shapes(sceneGraph: sceneGraph, viewport: viewport, options: options, selected: selected, gridTransform: gridTransform)
+    public static func element(sceneGraph: SceneGraph, viewport: Viewport, options: Options = .all, selected: Set<SceneGraph.Node.ID> = [], gridTransform: simd_float4x4 = matrix_identity_float4x4, style: Style = Style()) throws -> AnyElement? {
+        let shapes = shapes(sceneGraph: sceneGraph, viewport: viewport, options: options, selected: selected, gridTransform: gridTransform, style: style)
+        let selectedColor = style.selectedColor
         guard !shapes.isEmpty else {
             return nil
         }
@@ -171,9 +193,9 @@ public enum EditorGizmos {
     /// The light, camera or path node whose lines pass within ``hitDistance`` points of `point` (in view points),
     /// nearest first.
     @MainActor
-    public static func hitTest(_ point: SIMD2<Float>, sceneGraph: SceneGraph, viewport: Viewport) -> SceneGraph.Node? {
+    public static func hitTest(_ point: SIMD2<Float>, sceneGraph: SceneGraph, viewport: Viewport, style: Style = Style()) -> SceneGraph.Node? {
         var best: (node: SceneGraph.Node, distance: Float)?
-        for shape in shapes(sceneGraph: sceneGraph, viewport: viewport, options: [.lightsAndCameras, .paths]) {
+        for shape in shapes(sceneGraph: sceneGraph, viewport: viewport, options: [.lightsAndCameras, .paths], style: style) {
             guard let node = shape.node else {
                 continue
             }
