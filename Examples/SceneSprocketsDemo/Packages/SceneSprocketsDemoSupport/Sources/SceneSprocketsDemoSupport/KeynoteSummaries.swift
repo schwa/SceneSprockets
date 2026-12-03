@@ -10,7 +10,7 @@ extension KeynoteDemo {
         "Lights": "Lights are nodes, so they move like any other node.",
         "Category Masks": "Choose which lights light a node, and which cameras see it.",
         "Many Lights": "Many lights.",
-        "Shadows": "Shadows from directional, spot, and point lights.",
+        "Shadows": "One light that can be directional, spot, or point. Switch it with Shadow Light to compare the shadows.",
         "Shadow Settings": "One shadow map can't cover a long street. Cascades use several: detailed near the camera, coarser far away.",
         "Fog": "Volumetric fog: light scatters in the air, and the pillars cast shadows through it.",
         "Decals": "Images projected onto surfaces, like stickers. The meshes underneath are unchanged.",
