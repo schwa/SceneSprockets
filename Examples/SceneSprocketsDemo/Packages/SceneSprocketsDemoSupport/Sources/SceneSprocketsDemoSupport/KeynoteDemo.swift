@@ -33,7 +33,7 @@ public final class KeynoteDemo: DemoScene {
     // debugging, then add-ons (#310). Slides are built by title, so reordering only means editing this list.
     public static let titles = [
         "SceneSprockets", "SceneView", "Scene Graph", "Shapes", "Materials", "PBR Texture Maps", "Lights", "Category Masks", "Many Lights",
-        "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX",
+        "Shadows", "Shadow Settings", "Fog", "Decals", "Mirrors", "Opacity & Fades", "Blend Modes", "Stochastic Transparency", "Glass", "PBR Extensions", "Subsurface", "Custom Shaders", "Video Textures", "glTF & Model I/O", "MaterialX", "Live MaterialX",
         "Actions", "Implicit Animation", "Constraints", "Paths", "Animation Blending", "Deformation",
         "Particles", "Mesh Emitters",
         "Physics", "More Physics", "Post-Processing", "Bloom", "Level of Detail", "Instancing", "SwiftECS World",
@@ -436,7 +436,11 @@ public final class KeynoteDemo: DemoScene {
         • The color of the car paint comes from a small node graph. Math on constants is calculated when the file loads.
         • Bottom row: examples from the MaterialX repository. Brick, marble and brass are node graphs with noise,
           masks and tiled images, compiled to Metal with function stitching and run per pixel.
-        • The marble's vein color and sharpness animate: they are the node graph's interface inputs, set each frame.
+        """,
+        "Live MaterialX": """
+        • The marble material from the MaterialX slide, on a teapot.
+        • Its node graph publishes inputs: two colors, noise scales and a sharpness. The app sets three each frame.
+        • The graph is compiled once; only the input values change, so there is no recompiling.
         """,
         "Actions": """
         • Actions are like SpriteKit and SceneKit actions: move, rotate, scale, fade, wait.
@@ -628,7 +632,7 @@ public final class KeynoteDemo: DemoScene {
             [.choice("Rim Colors", rimColorPairs.map(\.name)), .slider("Shader Spin", 0...3, default: 1)]
         case "glTF & Model I/O":
             [.slider("Animation Speed", 0...3, default: 1), .toggle("Firefly Trails", default: true)]
-        case "MaterialX":
+        case "Live MaterialX":
             [.toggle("Animate Marble", default: true)]
         case "Actions":
             [.slider("Hop Speed", 0...3, default: 1)]
@@ -839,7 +843,7 @@ public final class KeynoteDemo: DemoScene {
             videoTexture?.update()
         case "glTF & Model I/O":
             importedPlayer?.advance(by: deltaTime * self[value: "Animation Speed"])
-        case "MaterialX":
+        case "Live MaterialX":
             animateMarble(time: time)
         case "Particles":
             flickerCampfire(time: time)
@@ -1692,8 +1696,16 @@ public final class KeynoteDemo: DemoScene {
             import SceneSprocketsMaterialX
             let document = try MaterialXDocument(url: mtlxURL)
             sphere.content = .mesh(mesh, material: document["Gold"]!)
-            // Graph inputs can change at run time:
+            // document.warnings lists anything not converted
+            """, to: slide)
+        case "Live MaterialX":
+            liveMaterialXSlide(slide)
+            addCode("""
+            let marble = try MaterialXDocument(url: marbleURL).materials[0]
+            teapot.content = .mesh(mesh, material: marble.material)
+            // Every frame: the node graph's inputs.
             try marble.parameters?.set("base_color_2", to: veinColor)
+            try marble.parameters?.set("noise_power", to: sharpness)
             """, to: slide)
         case "Hit Testing":
             hitTestingSlide(slide)
@@ -2974,25 +2986,41 @@ public final class KeynoteDemo: DemoScene {
             }
             return (try? MaterialXDocument(url: url, device: demoDevice))?.materials.first
         }
-        // The marble's nodegraph publishes its colors and noise as interface inputs; the slide animates two (#693).
-        marbleParameters = examples.first { $0.name.localizedCaseInsensitiveContains("marble") }?.parameters
         addMaterialXRow(examples.map(\.material), names: examples.map(\.name), to: slide, y: 0.4, spacing: 2.4)
     }
 
-    // Sets the marble's vein color and sharpness from `time`, through its MaterialX interface inputs (#693, #700).
+    // A teapot in the MaterialX marble, with its own copy of the material so the MaterialX slide's marble stays put.
+    // The marble's nodegraph publishes its colors and noise as interface inputs, which animate (#693, #700).
+    private func liveMaterialXSlide(_ slide: SceneGraph.Node) {
+        addStandardLighting(to: slide)
+        guard let url = Self.materialXExampleURL("marble_solid"), let marble = (try? MaterialXDocument(url: url, device: demoDevice))?.materials.first else {
+            return
+        }
+        marbleParameters = marble.parameters
+        let teapot = slide.addChild(SceneGraph.Node(label: "Marble Teapot", shape: .teapot(diameter: 3.2), material: marble.material, transform: .init(translation: [0, 1.3, 0], scale: [1.8, 1.8, 1.8])))
+        teapot.run(.repeatForever(.rotate(by: .pi * 2, around: [0, 1, 0], duration: 14)))
+    }
+
+    // Sets the marble's vein color, sharpness and pattern scale from `time`, through its interface inputs.
     private func animateMarble(time: Float) {
         guard let marbleParameters, self[flag: "Animate Marble"] else {
             return
         }
         let names = marbleParameters.names
-        let hue = time * 0.25
-        let color = SIMD3<Float>(0.5 + 0.4 * sin(hue), 0.5 + 0.4 * sin(hue + 2.1), 0.5 + 0.4 * sin(hue + 4.2)) * 0.4
-        if let name = names.first(where: { $0.hasSuffix("base_color_2") }) {
-            try? marbleParameters.set(name, to: color)
+        func set(_ suffix: String, _ value: SIMD3<Float>) {
+            if let name = names.first(where: { $0.hasSuffix(suffix) }) {
+                try? marbleParameters.set(name, to: value)
+            }
         }
-        if let name = names.first(where: { $0.hasSuffix("noise_power") }) {
-            try? marbleParameters.set(name, to: 3.5 + 2.5 * sin(time * 0.7))
+        func set(_ suffix: String, _ value: Float) {
+            if let name = names.first(where: { $0.hasSuffix(suffix) }) {
+                try? marbleParameters.set(name, to: value)
+            }
         }
+        let hue = time * 0.9
+        set("base_color_2", SIMD3<Float>(0.5 + 0.5 * sin(hue), 0.5 + 0.5 * sin(hue + 2.1), 0.5 + 0.5 * sin(hue + 4.2)) * 0.6)
+        set("noise_power", 3 + 2.5 * sin(time * 1.3))
+        set("noise_scale_2", 4 + 2.5 * sin(time * 0.5))
     }
 
     private func addMaterialXRow(_ materials: [PBRSceneMaterial], names: [String], to slide: SceneGraph.Node, y: Float, spacing: Float) {

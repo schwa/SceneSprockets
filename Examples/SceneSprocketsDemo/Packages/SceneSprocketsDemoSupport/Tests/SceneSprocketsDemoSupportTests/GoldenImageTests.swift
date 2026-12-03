@@ -59,8 +59,8 @@ struct GoldenImageTests {
         // #688: constructive solid geometry and a molecule from the same primitives.
         Case(name: "keynote-sdf-drilled-cube", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 4], frames: 30, slide: "Signed Distance Fields"),
         Case(name: "keynote-sdf-molecule", demo: "keynote", values: ["Cycle SDF Shapes": 0, "SDF Shape": 5], frames: 30, slide: "Signed Distance Fields"),
-        // #693: the marble's vein color and sharpness set through its MaterialX interface inputs.
-        Case(name: "keynote-materialx", demo: "keynote", frames: 200, slide: "MaterialX"),
+        // #693: a marble teapot whose MaterialX interface inputs animate.
+        Case(name: "keynote-live-materialx", demo: "keynote", values: ["Animate Marble": 1], frames: 120, slide: "Live MaterialX"),
         // #694: one material with more texture maps per tile.
         Case(name: "keynote-pbr-texture-maps", demo: "keynote", frames: 30, slide: "PBR Texture Maps"),
         // #692: textured planets.
