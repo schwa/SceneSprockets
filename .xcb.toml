@@ -1,5 +1,11 @@
 [defaults]
 container = "SceneSprockets"
 
+[defaults.build]
+scheme = "SceneSprocketsDemo"
+
 [defaults.test]
 scheme = "SceneSprockets"
+
+[defaults.run]
+scheme = "SceneSprocketsDemo"

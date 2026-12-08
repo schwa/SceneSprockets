@@ -4,7 +4,7 @@ A 3D scene graph for [MetalSprockets](https://github.com/schwa/MetalSprockets), 
 
 ![The Gears demo: four gears with soft shadows on a gradient background](Images/gears.png)
 
-*The Gears demo. The source is in [SceneSprocketsPresentation](https://github.com/schwa/SceneSprocketsPresentation).*
+*The Gears demo. The source is in `Examples/SceneSprocketsDemo/Packages/SceneSprocketsDemoSupport`.*
 
 ## Features
 
@@ -75,7 +75,17 @@ The documentation has articles on [getting started](https://schwa.github.io/Scen
 
 ## Demos
 
-The demo app, a keynote-style tour of the features, is in its own repository: [SceneSprocketsPresentation](https://github.com/schwa/SceneSprocketsPresentation).
+`Examples/SceneSprocketsDemo/Packages/SceneSprocketsDemoSupport` has the demos: SceneKit Features, Shadows, Many Lights, Signed Distance Fields, Dice, Gears, and Tree Appreciator, a small game. The keynote-style tour is in [SceneSprocketsPresentation](https://github.com/schwa/SceneSprocketsPresentation).
+
+To run the demos in Xcode, open `Examples/SceneSprocketsDemo/SceneSprocketsDemo.xcodeproj`. To run them from the command line, use these commands:
+
+```sh
+cd Examples/SceneSprocketsDemo/Packages/SceneSprocketsDemoSupport
+swift run scenesprockets-demos                                   # opens the demo picker
+swift run scenesprockets-demos --render gears gears.png --size 1280x800  # renders a demo to a PNG
+```
+
+The demos use third-party models and textures under CC0 and CC BY 4.0. See [CREDITS.md](CREDITS.md).
 
 ## Documentation
 
