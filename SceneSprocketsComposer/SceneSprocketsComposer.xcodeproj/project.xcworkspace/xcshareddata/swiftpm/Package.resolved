@@ -1,5 +1,5 @@
 {
-  "originHash" : "5304d802ae79e832b0e47d85e213aeb2f8d883171b4f50c6ccd227b3a506ee6d",
+  "originHash" : "2198c6e29dbcc6c9a6172697016dbe4dad84cf37febdfd311c8a7f4c9bfa3dfd",
   "pins" : [
     {
       "identity" : "basisuniversalmetal",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/schwa/CollaborationKit",
       "state" : {
-        "revision" : "7636d0ea09faf8d26e2ccd3f3a36dd2aba5abf09",
-        "version" : "0.2.5"
+        "revision" : "1f317cf6488e554c0e0e1d92dcee594540e41353",
+        "version" : "0.2.7"
       }
     },
     {

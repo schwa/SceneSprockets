@@ -1,5 +1,5 @@
 {
-  "originHash" : "59a56d1ef7065e2ad0a4d704f4c534fc3fe6d0a598be877aaae3470085c8e3fa",
+  "originHash" : "3d26b344a874f280e0f68153c991a38b89238308cc3b91b4b03a395596be4c31",
   "pins" : [
     {
       "identity" : "basisuniversalmetal",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/schwa/GoldenImage",
       "state" : {
-        "revision" : "a1d17d68e763bf3ea02e5d634bb69460a1f7be9c",
-        "version" : "0.1.7"
+        "revision" : "98a083e9c7db0b2ba72b5b57b5b3db0c0dba617a",
+        "version" : "0.1.9"
       }
     },
     {

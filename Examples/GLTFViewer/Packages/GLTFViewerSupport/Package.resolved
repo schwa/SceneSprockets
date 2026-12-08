@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/schwa/MetalCompilerPlugin",
       "state" : {
-        "revision" : "4ad74195623b0bc11662eb3c6f0495e119521a0d",
-        "version" : "0.4.1"
+        "revision" : "59c1aaf1dfa3183988decd9b9e49686f5d1c36c1",
+        "version" : "0.4.2"
       }
     },
     {
@@ -52,7 +52,7 @@
       "location" : "https://github.com/schwa/MetalSprockets",
       "state" : {
         "branch" : "main",
-        "revision" : "bbe37b1f3cae3092294830111deda45439cf6cd6"
+        "revision" : "58d163a47f61720ee07b6ad6430364894400da81"
       }
     },
     {
@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "88754449ab766a739610b660e117762115fabc9c",
-        "version" : "1.7.6"
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {

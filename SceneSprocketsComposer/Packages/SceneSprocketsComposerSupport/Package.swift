@@ -22,7 +22,7 @@ let package = Package(
         .package(url: "https://github.com/schwa/MetalSupport", .upToNextMinor(from: "1.0.7")),
         .package(url: "https://github.com/schwa/SwiftMesh", .upToNextMinor(from: "0.1.0")),
         .package(url: "https://github.com/schwa/SwiftFields", .upToNextMinor(from: "0.1.5")),
-        .package(url: "https://github.com/schwa/CollaborationKit", from: "0.2.5"),
+        .package(url: "https://github.com/schwa/CollaborationKit", from: "0.2.7"),
     ],
     targets: [
         .target(
