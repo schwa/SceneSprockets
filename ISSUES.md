@@ -8976,14 +8976,15 @@ Once MetalSprockets ships a shared StereoViews (#MetalSprockets#558) in a tagged
 ## 385: Demo has no way to view a scene in a visionOS immersive space
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: area:demo, effort:m
 milestone: Demo
 depends: 386
 created: 2026-11-12T21:05:10Z
-updated: 2026-11-23T02:14:51Z
+updated: 2026-12-08T19:22:08Z
+closed: 2026-12-08T19:22:08Z
 +++
 
 The demo's visionOS immersive space (SceneImmersiveElement, #381) has never run on a device. The immersive space and toolbar toggle exist, and the window-edits-while-immersive crash is fixed (#386).
@@ -9001,6 +9002,7 @@ Related: #392 (particle crash seen in a session that used the immersive space).
 - `2026-11-23T13:33:52Z`: Answer 1: I will test
 - `2026-11-23T13:33:59Z`: Answer 2: Yes
 - `2026-11-23T13:40:38Z`: SceneSprocketsAddOns 0f5cd695 (Terrain bundle codesign fix) pushed to main; the demo package now resolves it. Waiting on the on-device check (Q1).
+- `2026-12-08T19:22:08Z`: Moved to SceneSprocketsPresentation#1 with the demo app.
 
 ---
 
@@ -14989,16 +14991,19 @@ Follow-up to #640. The HDR path and bloom:
 ## 656: Keynote's Animation Blending slide does not show blending well
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:m
 milestone: Demo
 created: 2026-11-23T12:29:18Z
-updated: 2026-11-23T12:29:21Z
+updated: 2026-12-08T19:22:08Z
+closed: 2026-12-08T19:22:08Z
 +++
 
 The Animation Blending slide (KeynoteDemo.animationBlendingSlide) blends two hand-made clips on a box with a sphere head: a linear Bounce (body translation) and a Sway (body and head rotation). The blend between them is hard to read, and it does not look like character animation.
+
+- `2026-12-08T19:22:08Z`: Moved to SceneSprocketsPresentation#2 with the demo app.
 
 ---
 
@@ -15551,12 +15556,13 @@ Goal: the keynote deck shows every feature the standalone demos (SceneKit Featur
 ## 683: Keynote Video Textures slide uses a weak video
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:demo, effort:s
 created: 2026-12-02T20:54:45Z
-updated: 2026-12-02T20:57:46Z
+updated: 2026-12-08T19:22:08Z
+closed: 2026-12-08T19:22:08Z
 +++
 
 The keynote's Video Textures slide plays AppleEventVideo.mp4 (DemoAssets). The video does not show off video textures well.
@@ -15565,6 +15571,7 @@ The keynote's Video Textures slide plays AppleEventVideo.mp4 (DemoAssets). The v
 Use a better video.
 
 - `2026-12-03T03:58:47Z`: Replaced with a 10 s Big Buck Bunny clip (640x360, 258 KB, CC BY 3.0, credited in CREDITS.md); screen is now 16:9. Offscreen renders show the screen black (no video frames headless), so needs a check in the app.
+- `2026-12-08T19:22:08Z`: Moved to SceneSprocketsPresentation#3 with the demo app.
 
 ---
 
@@ -15728,12 +15735,13 @@ Actual: back faces blend in index order over the front faces.
 ## 691: Golden images of transparent renders are compared without a background
 
 +++
-status: blocked
+status: closed
 priority: low
 kind: task
 labels: area:build, effort:s
 created: 2026-12-02T21:36:44Z
-updated: 2026-12-03T03:53:30Z
+updated: 2026-12-08T19:22:08Z
+closed: 2026-12-08T19:22:08Z
 +++
 
 The keynote goldens now have a transparent background (#677), because the keynote clears to alpha 0 and draws its gradient in SwiftUI. The golden PNGs store that transparency, so they are hard to review (viewers show white or a checkerboard) and the comparison ignores how the image looks over a background. The package uses GoldenImage 0.1.7.
@@ -15745,6 +15753,7 @@ Update GoldenImage to 0.1.9 or newer, and use its background support for golden 
 - `2026-12-03T03:05:05Z`: Question 1 (decision): GoldenImage 0.1.9 compares semi-transparent pixels differently for in-memory and PNG-loaded images; should this wait for a GoldenImage fix? Recommended: Yes: file the bug in GoldenImage, fix it there, then retry this with the fixed version
 - `2026-12-03T03:53:28Z`: Filed upstream as GoldenImage#42. Waiting on that fix.
 - `2026-12-03T03:53:30Z`: Answer 1: Yes (schwa, 2026-12-02): filed as GoldenImage#42.
+- `2026-12-08T19:22:08Z`: Moved to SceneSprocketsPresentation#4 with the demo app.
 
 ---
 
@@ -15903,11 +15912,13 @@ Related: #697 (configurable gizmo sizes).
 ## 699: SceneSprocketsDemoSupport test run sometimes takes 15+ minutes instead of ~2
 
 +++
-status: new
+status: closed
 priority: medium
 kind: bug
 labels: area:build, effort:m
 created: 2026-12-03T02:25:23Z
+updated: 2026-12-08T19:22:08Z
+closed: 2026-12-08T19:22:08Z
 +++
 
 Running the SceneSprocketsDemoSupport tests (xcb test) usually takes about 140 s of test time. Three of the last six runs on 2026-12-02 ran past 15 minutes and were killed; rerunning the same code then passed in about 140 s.
@@ -15915,6 +15926,8 @@ Running the SceneSprocketsDemoSupport tests (xcb test) usually takes about 140 s
 A sample of the stuck swiftpm-testing-helper (one thread at ~95% CPU after 16 minutes) showed the main thread in GoldenImageTests.matchesGolden → DemoSnapshot.render → KeynoteDemo.init, building slides (voxelsSlide → VoxelGrid.magicaVoxelModels, terrainSlide → Terrain.init). It was moving through slide building, not stuck at one call. About 40 coremedia videomediaconverter/videomentor threads were also alive.
 
 Not known yet: which test is slow, and whether the machine load (load average ~7 at the time) or the video texture slide's AVPlayer threads are involved.
+
+- `2026-12-08T19:22:08Z`: Moved to SceneSprocketsPresentation#5 with the demo app.
 
 ---
 
